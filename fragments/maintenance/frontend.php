@@ -4,7 +4,7 @@ use FriendsOfREDAXO\Maintenance\Maintenance;
 
 $maintenanceFrontendHeadline = rex_config::get('maintenance', 'maintenance_frontend_headline', 'Maintenance / Wartung');
 $maintenanceFrontendText = Maintenance::getFrontendText();
-$maintenanceFrontendUpdateIntervalNumber = rex_config::get('maintenance', 'maintenance_frontend_update_interval', 60);
+$maintenanceFrontendUpdateIntervalNumber = (int) rex_config::get('maintenance', 'maintenance_frontend_update_interval', 60);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -15,7 +15,7 @@ $maintenanceFrontendUpdateIntervalNumber = rex_config::get('maintenance', 'maint
     <meta http-equiv="refresh" content="<?= $maintenanceFrontendUpdateIntervalNumber > 0 ? $maintenanceFrontendUpdateIntervalNumber : '' ?>">
     <title>
         <?php
-            if (rex_addon::exists('yrewrite') && rex_addon::get('yrewrite')->isAvailable() && null !== rex_yrewrite::getCurrentDomain()?->getName()) {
+            if (Maintenance::isYrewriteActive() && null !== rex_yrewrite::getCurrentDomain()?->getName()) {
                 echo rex_yrewrite::getCurrentDomain()->getName();
             } else {
                 echo rex::getServerName();
@@ -234,7 +234,7 @@ $maintenanceFrontendUpdateIntervalNumber = rex_config::get('maintenance', 'maint
         <?php
         // Domain ermitteln
         $domain = '';
-        if (rex_addon::exists('yrewrite') && rex_addon::get('yrewrite')->isAvailable() && null !== rex_yrewrite::getCurrentDomain()?->getName()) {
+        if (Maintenance::isYrewriteActive() && null !== rex_yrewrite::getCurrentDomain()?->getName()) {
             $domain = rex_yrewrite::getCurrentDomain()->getName();
         } else {
             $domain = rex::getServerName();

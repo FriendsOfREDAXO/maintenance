@@ -20,7 +20,8 @@ rex_extension::register('PACKAGES_INCLUDED', static function () {
     $addon = rex_addon::get('maintenance');
 
     // Deploys via git or composer run neither install.php nor update.php
-    if ($addon->hasConfig('all_domains_locked') || $addon->hasConfig('scheduled_start')) {
+    $hasOldTexts = !$addon->hasConfig('maintenance_frontend_text') && ($addon->hasConfig('maintenance_text_de') || $addon->hasConfig('maintenance_text_en'));
+    if ($hasOldTexts || $addon->hasConfig('all_domains_locked') || $addon->hasConfig('scheduled_start')) {
         require __DIR__ . '/migration.php';
     }
 

@@ -8,8 +8,6 @@ use rex_addon;
 use rex_article;
 use rex_backend_login;
 use rex_clang;
-use rex_extension;
-use rex_extension_point;
 use rex_fragment;
 use rex_login;
 use rex_path;
@@ -22,6 +20,7 @@ use function chr;
 use function count;
 use function in_array;
 use function is_string;
+use function strlen;
 
 use const FILTER_VALIDATE_IP;
 use const FILTER_VALIDATE_URL;
@@ -175,13 +174,23 @@ class Maintenance
     }
 
     /**
+     * YRewrite is not booted in safe mode, although the addon is available.
+     *
+     * @internal
+     */
+    public static function isYrewriteActive(): bool
+    {
+        return !rex::isSafeMode() && rex_addon::get('yrewrite')->isAvailable();
+    }
+
+    /**
      * Checks if the current YRewrite domain is in maintenance mode.
      * @api
      */
     public static function isDomainInMaintenance(): bool
     {
         // Check individual domain status
-        if (!rex_addon::exists('yrewrite') || !rex_addon::get('yrewrite')->isAvailable()) {
+        if (!self::isYrewriteActive()) {
             return false;
         }
 
@@ -295,7 +304,8 @@ class Maintenance
         }
 
         // Available since 2factor_auth 2.5
-        return method_exists($otp, 'isPasskeyLogin') && $otp->isPasskeyLogin();
+        return (method_exists($otp, 'isPasskeyLogin') && $otp->isPasskeyLogin())
+            || (method_exists($otp, 'isTrustedDevice') && $otp->isTrustedDevice());
     }
 
     /**
@@ -418,14 +428,6 @@ class Maintenance
             return;
         }
 
-        // EP to allow media files
-        $media = rex_get('rex_media_file', 'string', '');
-        $media_unblock = [];
-        $media_unblocklist = rex_extension::registerPoint(new rex_extension_point('MAINTENANCE_MEDIA_UNBLOCK_LIST', $media_unblock));
-        if (in_array($media, $media_unblocklist, true)) {
-            return;
-        }
-
         // Block everything that has not been allowed so far as chosen in the settings
         $redirect_url = (string) self::getConfig('redirect_frontend_to_url', '');
         $responsecode = (int) self::getConfig('http_response_code', 503);
@@ -442,7 +444,7 @@ class Maintenance
         }
 
         // Redirect if configured
-        if ('' !== $redirect_url) {
+        if ('' !== $redirect_url && !self::isRedirectLoop($redirect_url, 'frontend')) {
             rex_response::setStatus(rex_response::HTTP_MOVED_TEMPORARILY);
             rex_response::sendRedirect($redirect_url);
         }
@@ -483,7 +485,7 @@ class Maintenance
         // Block non-admin users (including impersonated non-admin users)
         if ($currentUser instanceof rex_user) {
             $redirect_url = (string) self::getConfig('redirect_backend_to_url', '');
-            if ('' !== $redirect_url) {
+            if ('' !== $redirect_url && !self::isRedirectLoop($redirect_url, 'backend')) {
                 rex_response::sendRedirect($redirect_url);
             }
             $mpage = new rex_fragment();
@@ -521,7 +523,7 @@ class Maintenance
             $page['title'] .= ' <span class="label maintenance-label pull-right">F</span>';
             $page['icon'] .= ' fa-toggle-on block_frontend text-danger';
         } elseif ($lockedDomains > 0) {
-            $title = rex_escape(self::getAddOn()->i18n('maintenance_indicator_domains', (string) $lockedDomains, (string) $domains));
+            $title = self::getAddOn()->i18n('maintenance_indicator_domains', (string) $lockedDomains, (string) $domains);
             $page['title'] .= ' <span class="label maintenance-label maintenance-label-partial pull-right" title="' . $title . '">F</span>';
             $page['icon'] .= ' fa-toggle-on block_frontend text-danger';
         }
@@ -534,7 +536,7 @@ class Maintenance
      */
     private static function countLockedDomains(): array
     {
-        if (!rex_addon::get('yrewrite')->isAvailable()) {
+        if (!self::isYrewriteActive()) {
             return [0, 0];
         }
 
@@ -602,29 +604,22 @@ class Maintenance
     }
 
     /**
-     * Checks if a redirect of the given area to this URL would end up at the same lock again.
+     * Checks if a redirect of the given area would end up at the lock of the same host again.
      */
     public static function isRedirectLoop(string $url, string $area): bool
     {
         $host = parse_url($url, PHP_URL_HOST);
-        if (!is_string($host)) {
+        if (!is_string($host) || strtolower($host) !== strtolower(explode(':', rex_server('HTTP_HOST', 'string', ''))[0])) {
             return false;
         }
 
-        $ownHosts = [parse_url(rex::getServer(), PHP_URL_HOST), explode(':', rex_server('HTTP_HOST', 'string', ''))[0]];
-        if (rex_addon::get('yrewrite')->isAvailable()) {
-            foreach (rex_yrewrite::getDomains() as $domain) {
-                if ('default' !== $domain->getName()) {
-                    $ownHosts[] = $domain->getHost();
-                }
-            }
-        }
-
-        if (!in_array(strtolower($host), array_map(static fn ($own) => strtolower((string) $own), $ownHosts), true)) {
-            return false;
-        }
-
+        // Path relative to the installation, which may be in a subdirectory
         $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
+        $base = trim((string) parse_url(rex::getServer(), PHP_URL_PATH), '/');
+        if ('' !== $base && str_starts_with($path . '/', $base . '/')) {
+            $path = trim(substr($path, strlen($base)), '/');
+        }
+
         $isBackend = str_starts_with($path . '/', basename(rex_path::backend()) . '/');
         if ('backend' === $area) {
             return $isBackend;

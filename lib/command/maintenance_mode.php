@@ -1,5 +1,6 @@
 <?php
 
+use FriendsOfREDAXO\Maintenance\Maintenance;
 use FriendsOfREDAXO\Maintenance\Schedule;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -107,7 +108,7 @@ class rex_maintenance_mode_command extends rex_console_command
         $plans = [];
         $schedules = (array) $addon->getConfig('schedules', []);
         $areas = ['Frontend' => $schedules['frontend'] ?? null, 'Backend' => $schedules['backend'] ?? null];
-        if (rex_addon::get('yrewrite')->isAvailable()) {
+        if (Maintenance::isYrewriteActive()) {
             $areas += (array) ($schedules['domains'] ?? []);
         }
         foreach ($areas as $name => $value) {

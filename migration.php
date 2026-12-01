@@ -11,19 +11,7 @@ if ((bool) $addon->getConfig('all_domains_locked', false)) {
 }
 $addon->removeConfig('all_domains_locked');
 
-$start = (string) $addon->getConfig('scheduled_start', '');
-$end = (string) $addon->getConfig('scheduled_end', '');
-// An expired or incomplete plan must not change the lock state on update
-if ('' !== $start && strtotime($end) > time()) {
-    $schedules = (array) $addon->getConfig('schedules', []);
-    $startTime = strtotime($start);
-    $schedules['frontend'] = [
-        'start' => $start,
-        'end' => $end,
-        'started' => (bool) $addon->getConfig('block_frontend', false) && false !== $startTime && $startTime <= time(),
-    ];
-    $addon->setConfig('schedules', $schedules);
-}
+// Old plans are dropped, they were only applied by a cronjob and could now lock or unlock unexpectedly
 $addon->removeConfig('scheduled_start');
 $addon->removeConfig('scheduled_end');
 

@@ -48,6 +48,11 @@ final class Schedule
             return [self::EMPTY, false];
         }
 
+        // An end without start only limits a manual lock
+        if ('' === $entry['start'] && !$locked) {
+            return [self::EMPTY, false];
+        }
+
         if ($entry['started']) {
             // Unlocked manually during the period
             return $locked ? [$entry, true] : [self::EMPTY, false];
@@ -71,7 +76,7 @@ final class Schedule
     {
         $started = $old['started'] && self::toInput($old['start']) === self::toInput($start);
 
-        if ($started && !$locked) {
+        if (!$locked && ($started || '' === $start)) {
             return [self::EMPTY, false];
         }
 

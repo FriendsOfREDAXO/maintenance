@@ -28,7 +28,10 @@ $field->setNotice($addon->i18n('maintenance_redirect_notice'));
 $field->setAttribute('type', 'url');
 $field->getValidator()
     ->add('url', $addon->i18n('maintenance_redirect_invalid'))
-    ->add('custom', $addon->i18n('maintenance_redirect_loop'), static fn (string $url) => !Maintenance::isRedirectLoop($url, $area));
+    ->add('custom', $addon->i18n('maintenance_redirect_loop'), static function (string $url) use ($area): bool {
+        // With YRewrite, the target can be a domain that is not locked
+        return ('frontend' === $area && Maintenance::isYrewriteActive()) || !Maintenance::isRedirectLoop($url, $area);
+    });
 
 $field = $form->addInputField('number', 'maintenance_' . $area . '_update_interval');
 $field->setLabel($addon->i18n('maintenance_update_interval_label'));

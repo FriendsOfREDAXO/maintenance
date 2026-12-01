@@ -5,7 +5,7 @@ use FriendsOfREDAXO\Maintenance\Schedule;
 
 $addon = rex_addon::get('maintenance');
 $isAdmin = rex::requireUser()->isAdmin();
-$yrewrite = rex_addon::get('yrewrite')->isAvailable();
+$yrewrite = Maintenance::isYrewriteActive();
 $csrfToken = rex_csrf_token::factory('maintenance_lock');
 
 $schedules = (array) $addon->getConfig('schedules', []);
@@ -15,7 +15,7 @@ $domainStatus = (array) $addon->getConfig('domain_status', []);
 $rows = [];
 if ($isAdmin) {
     $rows['backend'] = [
-        'label' => $addon->i18n('maintenance_lock_backend_label'),
+        'label' => rex_i18n::rawMsg('maintenance_lock_backend_label'),
         'notice' => $addon->i18n('maintenance_lock_backend_notice'),
         'locked' => (bool) $addon->getConfig('block_backend', false),
         'schedule' => Schedule::normalize($schedules['backend'] ?? null),
@@ -23,7 +23,7 @@ if ($isAdmin) {
     ];
 }
 $rows['frontend'] = [
-    'label' => $addon->i18n($yrewrite ? 'maintenance_lock_all_domains' : 'maintenance_lock_frontend'),
+    'label' => rex_i18n::rawMsg($yrewrite ? 'maintenance_lock_all_domains' : 'maintenance_lock_frontend'),
     'notice' => $yrewrite ? $addon->i18n('maintenance_lock_all_domains_notice') : '',
     'locked' => (bool) $addon->getConfig('block_frontend', false),
     'schedule' => Schedule::normalize($schedules['frontend'] ?? null),
@@ -53,27 +53,28 @@ if (rex_post('save', 'bool')) {
     $now = time();
 
     foreach ($rows as $key => &$row) {
-        $posted = rex_post($key, 'array', []);
-        $locked = isset($posted['locked']);
+        $posted = array_filter(rex_post($key, 'array', []), is_string(...));
         $old = $row['schedule'];
-        $start = $old['start'];
-        $end = $old['end'];
-
+        // The state may have changed since the form was opened, so only apply what the user has changed
+        $row['was'] = ['locked' => $posted['was_locked'] ?? '0', 'start' => $posted['was_start'] ?? '', 'end' => $posted['was_end'] ?? ''];
+        $lockedChanged = isset($posted['locked']) !== ('1' === $row['was']['locked']);
         // Planning is restricted to admins
-        if ($isAdmin) {
-            $postedStart = is_string($posted['start'] ?? null) ? $posted['start'] : '';
-            $postedEnd = is_string($posted['end'] ?? null) ? $posted['end'] : '';
-            // Keep the seconds of an unchanged value
-            $start = $postedStart === Schedule::toInput($old['start']) ? $old['start'] : Schedule::fromInput($postedStart);
-            $end = $postedEnd === Schedule::toInput($old['end']) ? $old['end'] : Schedule::fromInput($postedEnd);
+        $startChanged = $isAdmin && ($posted['start'] ?? '') !== $row['was']['start'];
+        $endChanged = $isAdmin && ($posted['end'] ?? '') !== $row['was']['end'];
+        if (!$lockedChanged && !$startChanged && !$endChanged) {
+            continue;
         }
 
+        $locked = $lockedChanged ? isset($posted['locked']) : $row['locked'];
+        $start = $startChanged ? Schedule::fromInput($posted['start'] ?? '') : $old['start'];
+        $end = $endChanged ? Schedule::fromInput($posted['end'] ?? '') : $old['end'];
+
         if (null === $start || null === $end) {
-            $errors[] = $addon->i18n('maintenance_lock_error_date', $row['label']);
+            $errors[] = rex_escape(rex_i18n::rawMsg('maintenance_lock_error_date', $row['label']));
             continue;
         }
         if ('' !== $end && strtotime($end) <= max($now, '' === $start ? 0 : (int) strtotime($start))) {
-            $errors[] = $addon->i18n('maintenance_lock_error_end', $row['label']);
+            $errors[] = rex_escape(rex_i18n::rawMsg('maintenance_lock_error_end', $row['label']));
         }
 
         [$row['schedule'], $row['locked']] = Schedule::submit($old, $start, $end, $locked);
@@ -83,7 +84,7 @@ if (rex_post('save', 'bool')) {
     if (!$csrfToken->isValid()) {
         echo rex_view::error(rex_i18n::msg('csrf_token_invalid'));
     } elseif ([] !== $errors) {
-        echo rex_view::error(implode('<br>', array_map(rex_escape(...), $errors)));
+        echo rex_view::error(implode('<br>', $errors));
     } else {
         foreach ($rows as $key => $row) {
             if (isset($domains[$key])) {
@@ -94,7 +95,7 @@ if (rex_post('save', 'bool')) {
                 $schedules[$key] = $row['schedule'];
             }
         }
-        if ($yrewrite) {
+        if ($yrewrite && [] !== $domains) {
             // Drop domains that no longer exist
             $domainStatus = array_intersect_key($domainStatus, array_flip($domains));
             $schedules['domains'] = array_intersect_key($schedules['domains'] ?? [], array_flip($domains));
@@ -127,7 +128,7 @@ $redirect = static function (string $area) use ($addon, $silentMode): string {
     if ('' === $url) {
         return '';
     }
-    $title = $addon->i18n('maintenance_lock_redirect', $url);
+    $title = rex_i18n::rawMsg('maintenance_lock_redirect', $url);
 
     return ' <a href="' . rex_url::backendPage('maintenance/settings/' . $area) . '" title="' . rex_escape($title) . '">'
         . '<i class="rex-icon fa-share" aria-hidden="true"></i> '
@@ -179,7 +180,12 @@ $table = static function (string $title, array $rows, bool $withLinks) use ($add
                 . ' aria-label="' . rex_escape($column . ': ' . $row['label']) . '"></td>';
         }
         $column = $addon->i18n('maintenance_lock_col_locked');
-        $content .= '<td data-label="' . $column . '"><input type="checkbox" name="' . $key . '[locked]" value="1"' . ($row['locked'] ? ' checked' : '')
+        $was = $row['was'] ?? ['locked' => $row['locked'] ? '1' : '0', 'start' => Schedule::toInput($schedule['start']), 'end' => Schedule::toInput($schedule['end'])];
+        $hidden = '';
+        foreach ($was as $field => $value) {
+            $hidden .= '<input type="hidden" name="' . $key . '[was_' . $field . ']" value="' . rex_escape($value) . '">';
+        }
+        $content .= '<td data-label="' . $column . '">' . $hidden . '<input type="checkbox" name="' . $key . '[locked]" value="1"' . ($row['locked'] ? ' checked' : '')
             . ' aria-label="' . rex_escape($column . ': ' . $row['label']) . '"></td>';
         $content .= '<td data-label="' . $addon->i18n('maintenance_lock_col_status') . '"><strong class="' . $class . '">' . $status . '</strong></td>';
         if ($withLinks) {

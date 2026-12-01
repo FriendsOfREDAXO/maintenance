@@ -4,7 +4,7 @@
  */
 
 $addon = rex_addon::get('maintenance');
-$maintenanceBackendUpdateIntervalNumber = rex_config::get('maintenance', 'maintenance_backend_update_interval', 60);
+$maintenanceBackendUpdateIntervalNumber = (int) rex_config::get('maintenance', 'maintenance_backend_update_interval', 60);
 ?>
 <!DOCTYPE html>
 <html lang="en">
