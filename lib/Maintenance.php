@@ -9,6 +9,7 @@ use rex_article;
 use rex_backend_login;
 use rex_clang;
 use rex_fragment;
+use rex_logger;
 use rex_login;
 use rex_path;
 use rex_response;
@@ -285,8 +286,9 @@ class Maintenance
                 return true;
             }
         } catch (Throwable $e) {
-            // If there's any error with 2FA checking, allow access (fail-safe)
-            return false;
+            // The second factor can not be checked, so deny access
+            rex_logger::logException($e);
+            return true;
         }
 
         return false;
@@ -325,6 +327,35 @@ class Maintenance
         $serverAddr = rex_server('SERVER_ADDR', 'string', '');
 
         return in_array($remoteAddr, ['127.0.0.1', '::1', $serverAddr], true);
+    }
+
+    /**
+     * Moves locks and plans along when a YRewrite domain has been renamed. Called on every request.
+     */
+    public static function checkRenamedDomains(): void
+    {
+        if (!self::isYrewriteActive()) {
+            return;
+        }
+
+        $names = [];
+        foreach (rex_yrewrite::getDomains() as $domain) {
+            if ('default' !== $domain->getName()) {
+                $names[(int) $domain->getId()] = $domain->getName();
+            }
+        }
+
+        $known = (array) self::getConfig('domain_names', []);
+        if ([] === $names || $names === $known) {
+            return;
+        }
+
+        $addon = self::getAddOn();
+        $schedules = (array) self::getConfig('schedules', []);
+        $schedules['domains'] = DomainNames::move($known, $names, (array) ($schedules['domains'] ?? []));
+        $addon->setConfig('schedules', $schedules);
+        $addon->setConfig('domain_status', DomainNames::move($known, $names, (array) self::getConfig('domain_status', [])));
+        $addon->setConfig('domain_names', $names);
     }
 
     /**

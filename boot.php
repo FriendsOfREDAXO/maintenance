@@ -34,6 +34,7 @@ rex_extension::register('PACKAGES_INCLUDED', static function () {
     // Requests mit ?search_it_build_index=do-it von localhost/Server-IP werden durchgelassen.
     // Ein SEARCH_IT_INDEX_ARTICLE-Hook ist nicht nötig, da search_it diesen EP nicht selbst feuert.
 
+    Maintenance::checkRenamedDomains();
     Maintenance::checkScheduledMaintenance();
 
     if (rex::isFrontend() && ((bool) $addon->getConfig('block_frontend') || Maintenance::isDomainInMaintenance())) {
