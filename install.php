@@ -34,10 +34,8 @@ if (!in_array($ip, $allowed_ips, true)) {
 }
 
 /* Bei Installation standardmäßig ein zufälliges Secret generieren */
-if ('' === $addon->getConfig('maintenance_secret')) {
+if ('' === (string) $addon->getConfig('maintenance_secret', '')) {
     $addon->setConfig('maintenance_secret', bin2hex(random_bytes(16)));
 }
 
-if ('' === $addon->getConfig('announcement')) {
-    $addon->setConfig('announcement', '<p>Geplante Wartungsarbeiten am 01.01.2022 von 00:00 bis 06:00 Uhr. In dieser Zeit ist die Website möglicherweise nicht erreichbar.</p>');
-}
+require __DIR__ . '/migration.php';

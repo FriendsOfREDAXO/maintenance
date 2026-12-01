@@ -98,7 +98,6 @@ if ($addon->hasConfig('allowed_yrewrite_domains') && !$addon->hasConfig('domain_
             $addon->setConfig('domain_status', $domainStatus);
         }
     }
-
-    // Alte Konfiguration kann entfernt werden (bleibt aber zur Kompatibilität)
-    // $addon->removeConfig('allowed_yrewrite_domains');
 }
+
+require __DIR__ . '/migration.php';

@@ -19,6 +19,12 @@ if (rex::isSetup()) {
 rex_extension::register('PACKAGES_INCLUDED', static function () {
     $addon = rex_addon::get('maintenance');
 
+    // Deploys via git or composer run neither install.php nor update.php
+    $hasOldTexts = !$addon->hasConfig('maintenance_frontend_text') && ($addon->hasConfig('maintenance_text_de') || $addon->hasConfig('maintenance_text_en'));
+    if ($hasOldTexts || $addon->hasConfig('all_domains_locked') || $addon->hasConfig('scheduled_start')) {
+        require __DIR__ . '/migration.php';
+    }
+
     // Register cronjob type only if cronjob addon is available AND its manager class has been loaded
     if (rex_addon::get('cronjob')->isAvailable() && class_exists('rex_cronjob_manager')) {
         rex_cronjob_manager::registerType(rex_cronjob_scheduled_maintenance::class);
@@ -27,6 +33,9 @@ rex_extension::register('PACKAGES_INCLUDED', static function () {
     // search_it: Der Crawler erkennt unsere Wartungsseite via checkFrontend() bereits korrekt:
     // Requests mit ?search_it_build_index=do-it von localhost/Server-IP werden durchgelassen.
     // Ein SEARCH_IT_INDEX_ARTICLE-Hook ist nicht nötig, da search_it diesen EP nicht selbst feuert.
+
+    Maintenance::checkRenamedDomains();
+    Maintenance::checkScheduledMaintenance();
 
     if (rex::isFrontend() && ((bool) $addon->getConfig('block_frontend') || Maintenance::isDomainInMaintenance())) {
         Maintenance::checkFrontend();
@@ -39,11 +48,18 @@ rex_extension::register('PACKAGES_INCLUDED', static function () {
         Maintenance::setIndicators();
 
         rex_view::addCssFile($addon->getAssetsUrl('css/maintenance.css'));
-        rex_view::addCssFile($addon->getAssetsUrl('css/maintenance-icons.css'));
 
-        if ('maintenance/frontend' === rex_be_controller::getCurrentPage()
-            || 'maintenance/frontend/index' === rex_be_controller::getCurrentPage()
-            || 'maintenance/frontend/scheduled' === rex_be_controller::getCurrentPage()) {
+        if ('maintenance' === rex_be_controller::getCurrentPagePart(1)) {
+            rex_view::addJsFile($addon->getAssetsUrl('js/maintenance.js'));
+        }
+
+        rex_extension::register('PAGE_TITLE_SHOWN', static function (rex_extension_point $ep) {
+            $announcement = rex::getUser() ? Maintenance::getBackendAnnouncement() : '';
+
+            return $ep->getSubject() . ('' === $announcement ? '' : rex_view::info($announcement));
+        });
+
+        if (in_array(rex_be_controller::getCurrentPage(), ['maintenance/settings', 'maintenance/settings/frontend', 'maintenance/settings/backend'], true)) {
             rex_extension::register('OUTPUT_FILTER', static function (rex_extension_point $ep) {
                 $suchmuster = 'class="###maintenance-settings-editor###"';
                 $ersetzen = (string) rex_config::get('maintenance', 'editor'); // @phpstan-ignore-line

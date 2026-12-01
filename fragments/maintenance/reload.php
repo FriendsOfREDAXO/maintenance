@@ -2,5 +2,5 @@
 // reload current frontend page html button
 ?>
 <div class="maintenance-reload">
-    <a href="<?= $_SERVER['REQUEST_URI'] ?>" class="maintenance-btn">Reload</a>
+    <a href="<?= rex_escape(rex_server('REQUEST_URI', 'string', '')) ?>" class="maintenance-btn">Reload</a>
 </div>

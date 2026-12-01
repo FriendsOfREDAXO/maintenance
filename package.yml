@@ -1,5 +1,5 @@
 package: maintenance
-version: '4.1.0'
+version: '5.0.0'
 author: Friends Of REDAXO
 supportpage: https://github.com/FriendsOfREDAXO/maintenance
 title: translate:maintenance_title
@@ -11,31 +11,31 @@ page:
     block: system
     icon: 'maintenance rex-icon fa-toggle-off'
     subpages:
-        frontend:
-            title: translate:maintenance_frontend_title
-            icon: rex-icon fa-user
+        lock:
+            title: translate:maintenance_lock_title
+            icon: rex-icon fa-lock
+            perm: maintenance[frontend]
+        settings:
+            title: translate:maintenance_settings_title
+            icon: rex-icon fa-cog
             perm: maintenance[frontend]
             subpages:
-                index:
-                    title: translate:maintenance_frontend_general_title
-                    icon: rex-icon fa-sliders
+                frontend:
+                    title: translate:maintenance_settings_frontend
+                    icon: rex-icon fa-user
+                    perm: maintenance[frontend]
+                backend:
+                    title: translate:maintenance_settings_backend
+                    icon: rex-icon fa-user-gear
+                    perm: admin[]
+                exceptions:
+                    title: translate:maintenance_settings_exceptions
+                    icon: rex-icon fa-key
                     perm: maintenance[frontend]
                 advanced:
-                    title: translate:maintenance_settings_title
-                    icon: rex-icon fa-cog
+                    title: translate:maintenance_settings_advanced
+                    icon: rex-icon fa-sliders
                     perm: admin[]
-                scheduled:
-                    title: translate:maintenance_planning_title
-                    icon: rex-icon fa-calendar-alt
-                    perm: admin[]
-        backend:
-            title: translate:maintenance_backend_title
-            icon: rex-icon fa-user-gear
-            perm: admin[]
-        domains:
-            title: translate:maintenance_domains_title
-            icon: rex-icon fa-sitemap
-            perm: maintenance[frontend]
         preview:
             title: translate:maintenance_preview_title
             icon: rex-icon fa-eye
@@ -64,7 +64,6 @@ console_commands:
 default_config:
       http_response_code: 503 # 503, 403
       allowed_ips: ''
-      allowed_yrewrite_domains: ''
       authentication_mode: 'URL'  # `URL`, `password`
       block_frontend: 0
       block_frontend_rex_user: 0
@@ -73,17 +72,16 @@ default_config:
       redirect_backend_to_url: '' # `https://example.com/maintenance.html`
       maintenance_secret: ''
       editor: 'class="form-control cke5-editor" data-profile="default"'
-      maintenance_frontend_headline: 'Maintenance / Wartung'
-      maintenance_text_en: 'This website is temporarily unavailable.'
-      maintenance_text_de: 'Diese Website ist vorübergehend nicht erreichbar.'
-      maintenance_backend_headline: 'Maintenance / Wartung'
+      maintenance_frontend_headline: 'Wartung / Maintenance'
+      maintenance_frontend_text: 'Diese Website ist vorübergehend nicht erreichbar. / This website is temporarily unavailable.'
+      maintenance_backend_headline: 'Wartung / Maintenance'
+      maintenance_backend_text: 'Das REDAXO-Backend ist vorübergehend nicht verfügbar. / The REDAXO backend is temporarily unavailable.'
       maintenance_frontend_update_interval: 60
       maintenance_backend_update_interval: 60
       domain_status: []
-      all_domains_locked: false
       silent_mode: false  # If true, only send HTTP status without content
-      scheduled_start: ''  # Automatic activation datetime (Y-m-d H:i:s)
-      scheduled_end: ''    # Automatic deactivation datetime (Y-m-d H:i:s)
+      retry_after: 0
+      schedules: []
 
 installer_ignore:
     - .git
@@ -93,6 +91,7 @@ installer_ignore:
     - tests
     - tests_output
     - nightwatch.conf.js
+    - phpunit.xml.dist
     - package.json
     - package-lock.json
     - yarn.lock

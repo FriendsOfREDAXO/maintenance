@@ -1,11 +1,10 @@
 <?php
-$maintenanceFrontendHeadline = rex_config::get('maintenance', 'maintenance_frontend_headline', 'Maintenance / Wartung');
-$maintenanceTextEn = rex_config::get('maintenance', 'maintenance_text_en', 'This website is temporarily unavailable.');
-$maintenanceTextDe = rex_config::get('maintenance', 'maintenance_text_de', 'Diese Website ist vorübergehend nicht erreichbar.');
-$maintenanceFrontendUpdateIntervalNumber = rex_config::get('maintenance', 'maintenance_frontend_update_interval', 60);
 
-// Check if both languages are available
-$multilanguageEnabled = ('' !== $maintenanceTextEn && '' !== $maintenanceTextDe);
+use FriendsOfREDAXO\Maintenance\Maintenance;
+
+$maintenanceFrontendHeadline = rex_config::get('maintenance', 'maintenance_frontend_headline', 'Maintenance / Wartung');
+$maintenanceFrontendText = Maintenance::getFrontendText();
+$maintenanceFrontendUpdateIntervalNumber = (int) rex_config::get('maintenance', 'maintenance_frontend_update_interval', 60);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -16,7 +15,7 @@ $multilanguageEnabled = ('' !== $maintenanceTextEn && '' !== $maintenanceTextDe)
     <meta http-equiv="refresh" content="<?= $maintenanceFrontendUpdateIntervalNumber > 0 ? $maintenanceFrontendUpdateIntervalNumber : '' ?>">
     <title>
         <?php
-            if (rex_addon::exists('yrewrite') && rex_addon::get('yrewrite')->isAvailable() && null !== rex_yrewrite::getCurrentDomain()?->getName()) {
+            if (Maintenance::isYrewriteActive() && null !== rex_yrewrite::getCurrentDomain()?->getName()) {
                 echo rex_yrewrite::getCurrentDomain()->getName();
             } else {
                 echo rex::getServerName();
@@ -78,111 +77,6 @@ $multilanguageEnabled = ('' !== $maintenanceTextEn && '' !== $maintenanceTextDe)
             position: relative;
         }
         
-        .language-switcher {
-            position: absolute;
-            top: 1rem;
-            right: 1rem;
-            z-index: 100;
-        }
-        
-        .language-dropdown {
-            position: relative;
-            display: inline-block;
-        }
-        
-        .language-button {
-            background: var(--primary-color);
-            color: white;
-            border: none;
-            padding: 0.5rem 1rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            min-width: 160px;
-            justify-content: center;
-            font-weight: 500;
-        }
-        
-        .language-button:hover {
-            background: var(--button-hover);
-            transform: translateY(-1px);
-        }
-        
-        .language-flag {
-            width: 18px;
-            height: 18px;
-            flex-shrink: 0;
-            opacity: 0.8;
-        }
-        
-        .language-code {
-            display: inline-block;
-            min-width: 28px;
-            padding: 2px 6px;
-            background: var(--bg-color);
-            border-radius: 3px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-align: center;
-            opacity: 0.7;
-        }
-        
-        .language-option.active .language-code {
-            background: rgba(255,255,255,0.2);
-            opacity: 1;
-        }
-        
-        .language-menu {
-            position: absolute;
-            top: 100%;
-            right: 0;
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            box-shadow: var(--shadow);
-            min-width: 150px;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-10px);
-            transition: all 0.3s ease;
-            z-index: 1000;
-            margin-top: 0.5rem;
-        }
-        
-        .language-menu.active {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-        
-        .language-option {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            width: 100%;
-            padding: 0.75rem 1rem;
-            border: none;
-            background: none;
-            text-align: left;
-            cursor: pointer;
-            color: var(--text-color);
-            transition: background-color 0.2s;
-            font-size: 0.9rem;
-        }
-        
-        .language-option:hover {
-            background-color: var(--bg-color);
-        }
-        
-        .language-option.active {
-            background-color: var(--primary-color);
-            color: white;
-        }
-        
         .maintenance-title {
             color: var(--primary-color);
             font-size: 2.5rem;
@@ -190,14 +84,6 @@ $multilanguageEnabled = ('' !== $maintenanceTextEn && '' !== $maintenanceTextDe)
             font-weight: 700;
             opacity: 0;
             animation: slideInUp 0.6s ease 0.2s forwards;
-        }
-        
-        .maintenance-title .maintenance-text {
-            display: none;
-        }
-        
-        .maintenance-title .maintenance-text.active {
-            display: inline;
         }
         
         .maintenance-message {
@@ -215,14 +101,6 @@ $multilanguageEnabled = ('' !== $maintenanceTextEn && '' !== $maintenanceTextDe)
             display: block;
             opacity: 0;
             animation: slideInUp 0.6s ease 0.1s forwards;
-        }
-        
-        .maintenance-text {
-            display: none;
-        }
-        
-        .maintenance-text.active {
-            display: block;
         }
         
         .maintenance-login {
@@ -342,50 +220,11 @@ $multilanguageEnabled = ('' !== $maintenanceTextEn && '' !== $maintenanceTextDe)
                 font-size: 2rem;
             }
             
-            .language-switcher {
-                top: 1rem;
-                right: 1rem;
-            }
-            
-            .language-button {
-                min-width: 120px;
-                font-size: 0.85rem;
-                padding: 0.4rem 0.8rem;
-            }
-            
-            .language-menu {
-                min-width: 120px;
-            }
         }
     </style>
 </head>
 <body>
     <div class="maintenance-container">
-        <?php if ($multilanguageEnabled): ?>
-        <div class="language-switcher">
-            <div class="language-dropdown">
-                <button class="language-button" id="language-toggle">
-                    <svg class="language-flag" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <path d="M2 12h20"></path>
-                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                    </svg>
-                    <span id="language-text">Deutsch</span>
-                </button>
-                <div class="language-menu" id="language-menu">
-                    <button class="language-option" data-lang="en">
-                        <span class="language-code">EN</span>
-                        English
-                    </button>
-                    <button class="language-option active" data-lang="de">
-                        <span class="language-code">DE</span>
-                        Deutsch
-                    </button>
-                </div>
-            </div>
-        </div>
-        <?php endif ?>
-        
         <svg class="maintenance-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"></circle>
             <line x1="12" y1="8" x2="12" y2="12"></line>
@@ -395,7 +234,7 @@ $multilanguageEnabled = ('' !== $maintenanceTextEn && '' !== $maintenanceTextDe)
         <?php
         // Domain ermitteln
         $domain = '';
-        if (rex_addon::exists('yrewrite') && rex_addon::get('yrewrite')->isAvailable() && null !== rex_yrewrite::getCurrentDomain()?->getName()) {
+        if (Maintenance::isYrewriteActive() && null !== rex_yrewrite::getCurrentDomain()?->getName()) {
             $domain = rex_yrewrite::getCurrentDomain()->getName();
         } else {
             $domain = rex::getServerName();
@@ -403,12 +242,7 @@ $multilanguageEnabled = ('' !== $maintenanceTextEn && '' !== $maintenanceTextDe)
         ?>
         
         <h1 class="maintenance-title">
-            <?php if ($multilanguageEnabled): ?>
-                <span class="maintenance-text" data-lang="en">Maintenance</span>
-                <span class="maintenance-text active" data-lang="de">Wartung</span>
-            <?php else: ?>
-                <?= rex_escape($maintenanceFrontendHeadline) ?>
-            <?php endif ?>
+            <?= rex_escape($maintenanceFrontendHeadline) ?>
         </h1>
         
         <?php if ($domain): ?>
@@ -417,18 +251,12 @@ $multilanguageEnabled = ('' !== $maintenanceTextEn && '' !== $maintenanceTextDe)
         </p>
         <?php endif ?>
         
-        <?php if ('' !== $maintenanceTextEn): ?>
-        <div class="maintenance-message maintenance-text <?= '' === $maintenanceTextDe ? 'active' : '' ?>" data-lang="en">
-            <?= nl2br(rex_escape($maintenanceTextEn)) ?>
+        <?php if ('' !== $maintenanceFrontendText): ?>
+        <div class="maintenance-message">
+            <?= nl2br(rex_escape($maintenanceFrontendText)) ?>
         </div>
         <?php endif ?>
-        
-        <?php if ('' !== $maintenanceTextDe): ?>
-        <div class="maintenance-message maintenance-text active" data-lang="de">
-            <?= nl2br(rex_escape($maintenanceTextDe)) ?>
-        </div>
-        <?php endif ?>
-        
+
         <?php
         // Subfragments ausgeben
         echo $this->subfragment('maintenance/announcement.php');
@@ -437,73 +265,5 @@ $multilanguageEnabled = ('' !== $maintenanceTextEn && '' !== $maintenanceTextDe)
         ?>
     </div>
 
-    <?php if ($multilanguageEnabled): ?>
-    <script nonce="<?= rex_response::getNonce() ?>">
-        document.addEventListener('DOMContentLoaded', function() {
-            var languageToggle = document.getElementById('language-toggle');
-            var languageMenu = document.getElementById('language-menu');
-            var languageOptions = document.querySelectorAll('.language-option');
-            var langTexts = document.querySelectorAll('.maintenance-text');
-            
-            if (languageToggle) {
-                // Toggle dropdown
-                languageToggle.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    languageMenu.classList.toggle('active');
-                });
-                
-                // Close dropdown when clicking outside
-                document.addEventListener('click', function() {
-                    languageMenu.classList.remove('active');
-                });
-                
-                // Handle language selection
-                languageOptions.forEach(function(option) {
-                    option.addEventListener('click', function(e) {
-                        e.stopPropagation();
-                        var selectedLang = this.getAttribute('data-lang');
-                        var langName = this.textContent.trim().replace(/^(EN|DE)\s*/, '');
-                        
-                        // Update button states
-                        languageOptions.forEach(function(opt) {
-                            opt.classList.remove('active');
-                        });
-                        this.classList.add('active');
-                        
-                        // Update button text
-                        document.getElementById('language-text').textContent = langName;
-                        
-                        // Update text visibility
-                        langTexts.forEach(function(text) {
-                            if (text.getAttribute('data-lang') === selectedLang) {
-                                text.classList.add('active');
-                            } else {
-                                text.classList.remove('active');
-                            }
-                        });
-                        
-                        // Save preference to sessionStorage
-                        try {
-                            sessionStorage.setItem('maintenance_lang', selectedLang);
-                        } catch(e) {}
-                        
-                        languageMenu.classList.remove('active');
-                    });
-                });
-                
-                // Restore language preference from sessionStorage
-                try {
-                    var savedLang = sessionStorage.getItem('maintenance_lang');
-                    if (savedLang) {
-                        var savedBtn = document.querySelector('.language-option[data-lang="' + savedLang + '"]');
-                        if (savedBtn) {
-                            savedBtn.click();
-                        }
-                    }
-                } catch(e) {}
-            }
-        });
-    </script>
-    <?php endif ?>
 </body>
 </html>

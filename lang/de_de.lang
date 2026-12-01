@@ -1,204 +1,103 @@
 // Addon-Package
 
 maintenance_title = Wartung
-maintenance_frontend_title = Website-Frontend
-maintenance_frontend_general_title = Wartung
-maintenance_backend_title = REDAXO-Backend
 maintenance_docs_title = Hilfe
-maintenance_planning_title = Planung
-maintenance_planning_page_title = Wartungsplanung
-
-maintenance_update_interval_field_label = Aktualisierungsintervall
-maintenance_update_interval_field_notice = Geben Sie die Sekunden ein, nach denen die Seite automatisch neu geladen werden soll. Setzen Sie 0, um die automatische Aktualisierung zu deaktivieren. Standardwert: 60 Sekunden
-
-// Console-Commands
-
 maintenance_mode_command_description = Schaltet die Wartung ein, oder aus
-maintenance_mode_command_state_description = Wartung einstellen: ein oder aus
-
-maintenance_mode_activated = Wartung Aktiviert
-maintenance_mode_deactivated = Wartung deaktiviert
-maintenance_mode_already_activated = Die Wartung ist bereits aktiviert
-maintenance_mode_already_deactivated = Die Wartung ist bereits deaktiviert
-maintenance_mode_invalid = Ungültiges Argument! Benutze „on" oder „off"
-
-// Cronjob
-
 maintenance_cronjob_scheduled_name = Geplante Wartung prüfen
-
-// Allgemein
-
-// Einstellungsseite Backend
-
-maintenance_backend_headline_label = Backend-Überschrift  
-maintenance_backend_headline_notice = Geben Sie eine beliebige Überschrift für die Wartungsmaske im Backend ein. Die Standardüberschrift lautet: "Maintenance / Wartung".
-
-maintenance_settings_backend_title = Wartungs-Einstellungen für das REDAXO-Backend
-
-maintenance_block_backend_label = Wartung aktivieren
-maintenance_block_backend_true = Wartung aktiviert
-maintenance_block_backend_false = Wartung deaktiviert
-
-maintenance_redirect_backend_to_url_label = Weiterleitung zu (optional)
-maintenance_redirect_backend_to_url_notice = URL angeben, zu der die Benutzer weitergeleitet werden, wenn das REDAXO-Backend in Wartung ist.
-
-// Einstellungsseite Frontend
-
-maintenance_frontend_headline_label = Frontend-Überschrift  
-maintenance_frontend_headline_notice = Geben Sie eine beliebige Überschrift für die Wartungsmaske im Frontend ein. Die Standardüberschrift lautet: "Maintenance / Wartung".  
-
-maintenance_text_en_label = Wartungstext (Englisch)
-maintenance_text_en_notice = Text, der Besuchern auf Englisch angezeigt wird.
-
-maintenance_text_de_label = Wartungstext (Deutsch)
-maintenance_text_de_notice = Text, der Besuchern auf Deutsch angezeigt wird.
-
-maintenance_settings_frontend_title = Wartungs-Einstellungen für das Website-Frontend
-
-maintenance_general_title = Allgemein
-
-maintenance_block_frontend_label = Wartung aktivieren
-maintenance_block_frontend_false = Wartung deaktiviert
-maintenance_block_frontend_true = Wartung aktiviert
-
-maintenance_block_frontend_rex_user_label = REDAXO-Benutzer zusätzlich ausperren
-maintenance_block_frontend_rex_user_false = Eingeloggte REDAXO-Benutzer haben weiterhin Zugriff
-maintenance_block_frontend_rex_user_rex_user = Auch REDAXO-Benutzer ausperren
-maintenance_block_frontend_rex_user_notice = Wenn aktiviert, haben nur Administratoren und Personen mit Password oder Link Zugriff auf das Frontend.
-
-maintenance_authentication_mode_label = Authentifizierung
-maintenance_authentication_mode_notice = Authentifizierungsmethode auswählen, um Zugriff zu erhalten.
-
-maintenance_authentication_mode_none = Keine Authentifizierung
-maintenance_authentication_mode_password = Passwort
-maintenance_authentication_mode_url = Geheim-URL (Standard)
-
-maintenance_secret_label = Passwort
-maintenance_secret_notice = Tragen Sie hier einen beliebigen Text ein (Passwort, Passphrase, z.B. <code>{0}</code>), das zum Aufrufen der Seite per Geheim-URL oder Passwort-Eingabe genutzt werden soll.
-
-maintenance_redirect_frontend_to_url = Weiterleitungs-URL
-maintenance_redirect_frontend_to_url_notice = Nur bei Geheim-URL: URL angeben, zu der die Besucher weitergeleitet werden, wenn die Website in Wartung ist.
-
-maintenance_block_frontend_session_label = Eingeloggte User ausperren
-maintenance_block_frontend_session_notice =
-
-
-maintenance_http_response_code_label = Gewünschter Antwort-Header
-maintenance_http_response_code_503 = 503 - HTTP_SERVICE_UNAVAILABLE (empfohlen, wenn die Website temporär nicht verfügbar ist)
-maintenance_http_response_code_403 = 403 - HTTP_FORBIDDEN (Der Zugriff auf eine Ressource ist dauerhaft verboten)
-
-maintenance_retry_after_label = Retry-After Header (Sekunden)
-maintenance_retry_after_notice = Teilt Clients mit, nach wie vielen Sekunden sie es erneut versuchen sollen. 0 = kein Header, empfohlen: 3600 (1 Stunde)
-
-maintenance_silent_mode_label = Silent Mode (Staging/Development)
-maintenance_silent_mode_enable = Nur HTTP-Status senden, keine Inhalte anzeigen
-maintenance_silent_mode_notice = Ideal für Staging-Umgebungen: Sendet nur den HTTP-Status-Code ohne HTML-Inhalt. Verhindert Rückschlüsse auf das verwendete CMS und zeigt keine Wartungsmeldungen an.
-
-maintenance_ip_added = hinzugefügt
-maintenance_my_ip_title = Meine IP-Adresse
-maintenance_add_my_ip = Meine IP zur Whitelist hinzufügen
-
-maintenance_announcement_title = Ankündigung der Wartungsarbeiten
-
-maintenance_editor_label = Editor
-maintenance_editor_notice = Editor anhand Attribute für das Textfeld "Ankündigung der Wartungsarbeiten" festlegen, z.B. <code>class="form-control redactor-editor--default"</code> für Redactor, passende Attribute auch für TinyMCE, CKEditor, etc.
-
-maintenance_announcement_label = Text
-maintenance_announcement_title = Wartungsankündigung
-maintenance_announcement_notice = Besucher*innen mitteilen, wann das Wartungsfenster die Wartung gesetzt wird. Ausgabe über <code>\FriendsOfRedaxo\Maintenance\Maintenance::showAnnouncement()</code>.
-
-maintenance_announcement_start_date_label = Startdatum
-maintenance_announcement_start_date = Ankündigung ab
-maintenance_announcement_start_date_notice = Datum, <strong>ab wann die Ankündigung gezeigt werden soll</strong>. Nicht, ab wann die Website in Wartung wechseln soll. Aktuelle Serverzeit: <code>{0}</code>.
-
-maintenance_announcement_end_date_label = Enddatum
-maintenance_announcement_end_date_notice = Datum, <strong>bis wann die Ankündigung gezeigt werden soll</strong>. Aktuelle Serverzeit: <code>{0}</code>.
-
-maintenance_allowed_access_title = Ausnahmen
-
-maintenance_allowed_ips_label = Liste erlaubter IP-Adressen
-maintenance_allowed_ips_notice = IP-Adresse(n) eingeben, die weiterhin Zugriff auf das Frontend haben soll(en). Mehrere Einträge mit Komma trennen. Es werden einzelne IPs (<code>192.168.1.10</code>) sowie CIDR-Bereiche (<code>192.168.1.0/24</code>, <code>2001:db8::/32</code>) unterstützt.
-maintenance_add_ip_hint = hinzufügen
-maintenance_your_ip = Ihre IP
-maintenance_server_ip = Server-IP
-maintenance_add_ip = Hinzufügen
-maintenance_add_server_ip = Server-IP hinzufügen
-
-maintenance_allowed_domains_label = Liste erlaubter Domains
-maintenance_allowed_domains_notice = Domains eintragen, die nicht gesperrt werden sollen.
-
-maintenance_allowed_yrewrite_domains_label = Liste erlaubter YRewrite-Domains
-maintenance_allowed_yrewrite_domains_notice = YRewrite-Domains eintragen, die nicht gesperrt werden sollen.
-
-maintenance_copy_url_title = URL kopieren
-maintenance_copy = Kopieren
-maintenance_copied = Kopiert!
-
-maintenance_preview_title = Vorschau
-maintenance_preview = Vorschau in neuem Fenster anzeigen
-
-// Domain-Verwaltung
-
-maintenance_domains_title = YRewrite-Domains
-maintenance_domains_management = Domain-Verwaltung
-maintenance_domain = Domain
-maintenance_maintenance_active = Wartung
-maintenance_domain_inactive = Inaktiv
-maintenance_domain_active = Aktiv
-maintenance_lock_all_domains = Alle Domains sperren
-maintenance_domains_notice = Hier können Sie die Wartung für einzelne YRewrite-Domains aktivieren oder deaktivieren. Diese Einstellung überschreibt die allgemeine Frontend-Einstellung für die jeweilige Domain.
-maintenance_yrewrite_not_available = Das YRewrite-AddOn ist nicht installiert oder aktiviert. Die Domain-Verwaltung ist nicht verfügbar.
-maintenance_settings_saved = Die Einstellungen wurden gespeichert.
-maintenance_yes = Ja
-maintenance_no = Nein
-maintenance_save = Speichern
-
-// Erweiterte Einstellungen
-
-maintenance_advanced_title = Einstellungen
-maintenance_settings_title = Einstellungen
-maintenance_advanced_settings_title = Erweiterte Einstellungen
-maintenance_editor_settings_title = Editor-Einstellungen
-maintenance_access_control_title = Zugriffskontrolle
-maintenance_authentication_title = Authentifizierung
-maintenance_http_settings_title = HTTP-Einstellungen
-maintenance_admin_only = Nur für Administratoren verfügbar
-maintenance_announcement_settings = Ankündigung
-maintenance_announcement_info_title = Verwendung
-maintenance_announcement_info_text = Die Wartungsankündigung kann im Template mit der folgenden Funktion ausgegeben werden
-maintenance_announcement_usage = Code-Beispiel
-
-// Scheduled Maintenance
-
-maintenance_scheduled_title = Zeitgesteuerte Wartung
-maintenance_scheduled_info = Die zeitgesteuerte Wartung aktiviert und deaktiviert den Wartungsmodus automatisch zu den konfigurierten Zeiten. Die Ausführung erfolgt ausschließlich über einen Cronjob.
-maintenance_scheduled_start_label = Startzeitpunkt
-maintenance_scheduled_start_notice = Wartungsmodus wird automatisch aktiviert (Format: YYYY-MM-DD HH:MM:SS)
-maintenance_scheduled_end_label = Endzeitpunkt
-maintenance_scheduled_end_notice = Wartungsmodus wird automatisch deaktiviert und geplante Zeiten werden zurückgesetzt
-maintenance_scheduled_active = Geplante Wartung aktiv
-maintenance_scheduled_starts_at = Startet am
-maintenance_scheduled_ends_at = Endet am
-maintenance_scheduled_example = Beispiel: 2025-12-31 02:00:00
-maintenance_scheduled_cronjob_missing = Cronjob für zeitgesteuerte Wartung ist nicht eingerichtet! Ohne Cronjob funktioniert die zeitgesteuerte Wartung nicht.
-maintenance_scheduled_cronjob_create = Cronjob jetzt erstellen
-maintenance_scheduled_cronjob_active = Cronjob ist eingerichtet und aktiv
-
-// Quick Links
-
-maintenance_quick_links = Schnellzugriff
-maintenance_advanced_settings = Erweiterte Einstellungen
-maintenance_domain_settings = Domain-Verwaltung
-maintenance_bypass_url_default = Bypass-URL (Standard-Domain)
-
-// Backend-Wartungsseite
 maintenance_backend_maintenance = Backend-Wartung
 maintenance_backend_maintenance_message = Das REDAXO-Backend befindet sich im Wartungsmodus und ist vorübergehend nicht verfügbar.
 maintenance_contact_admin = Bitte kontaktieren Sie den Administrator für weitere Informationen.
 maintenance_back_to_website = Zurück zur Website
 maintenance_logout = Abmelden
-
-// Impersonate-Modus Warnungen
 maintenance_impersonate_warning_title = Wartungsmodus aktiv - Benutzer gesperrt
 maintenance_impersonate_warning_message = Der Backend-Wartungsmodus ist aktiviert. Der Benutzer {0}, dessen Identität Sie angenommen haben, wäre normalerweise vom Backend ausgesperrt. Sie haben als Administrator weiterhin Zugang.
 maintenance_impersonate_ok = Verstanden
+
+// Seiten
+
+maintenance_lock_title = Sperren
+maintenance_settings_title = Einstellungen
+maintenance_settings_frontend = Frontend
+maintenance_settings_backend = Backend
+maintenance_settings_advanced = Erweitert
+maintenance_settings_exceptions = Ausnahmen
+
+// Sperren
+
+maintenance_lock_backend = Backend
+maintenance_lock_backend_label = REDAXO-Backend
+maintenance_lock_backend_notice = für alle Domains, außer Admins
+maintenance_lock_frontend = Frontend
+maintenance_lock_all_domains = Alle Domains
+maintenance_lock_all_domains_notice = auch später angelegte
+maintenance_lock_col_locked = Gesperrt
+maintenance_lock_col_start = Geplant von
+maintenance_lock_col_end = Geplant bis
+maintenance_lock_col_status = Status
+maintenance_lock_col_link = Zugangslink
+maintenance_lock_status_open = Offen
+maintenance_lock_status_planned = Geplant
+maintenance_lock_status_locked = Gesperrt
+maintenance_lock_status_locked_all = Über alle gesperrt
+maintenance_lock_status_locked_until = Gesperrt bis
+maintenance_lock_redirect = Leitet bei Sperre um auf {0}
+maintenance_lock_silent = nur HTTP-Status
+maintenance_lock_silent_warning = Es wird nur der HTTP-Status gesendet und es ist kein Geheimnis gesetzt. Ohne Anmeldung oder erlaubte IP kommt niemand durch.
+maintenance_lock_error_date = {0}: ungültiges Datum.
+maintenance_lock_error_end = {0}: „Geplant bis“ muss in der Zukunft und nach „Geplant von“ liegen.
+maintenance_lock_saved = Die Sperren wurden gespeichert.
+maintenance_indicator_domains = {0} von {1} Domains gesperrt
+maintenance_copy_password = Passwort kopieren
+
+// Wartungsseite
+
+maintenance_page_title_frontend = Wartungsseite Frontend
+maintenance_page_title_backend = Wartungsseite Backend
+maintenance_headline_label = Überschrift
+maintenance_text_label = Text
+maintenance_redirect_label = URL
+maintenance_redirect_notice = Leitet bei Sperre auf diese URL um. Leer = Wartungsseite anzeigen.
+maintenance_redirect_invalid = Bitte eine gültige URL eingeben.
+maintenance_redirect_loop = Die URL liegt selbst hinter der Sperre und würde zu einer Endlosschleife führen.
+maintenance_update_interval_label = Reload
+maintenance_update_interval_notice = 0 = nie
+maintenance_preview_title = Vorschau
+maintenance_preview_open = Vorschau öffnen
+
+// Ankündigung
+
+maintenance_announcement_title_frontend = Ankündigung der Wartung Frontend
+maintenance_announcement_title_backend = Ankündigung der Wartung Backend
+maintenance_announcement_notice_frontend = Erscheint im Zeitraum auf der Wartungsseite und im Template dort, wo dieser Code steht:
+maintenance_announcement_notice_backend = Erscheint im Zeitraum automatisch oben im Backend.
+maintenance_announcement_start = Anzeigen von
+maintenance_announcement_end = Anzeigen bis
+maintenance_copy = Kopieren
+
+// Ausnahmen
+
+maintenance_exceptions_title = Zugriff trotz Frontend-Sperre
+maintenance_rex_user_label = Angemeldete REDAXO-Benutzer
+maintenance_rex_user_notice = Admins haben immer Zugriff.
+maintenance_rex_user_allowed = dürfen das Frontend sehen
+maintenance_rex_user_blocked = sind ausgesperrt
+maintenance_allowed_ips_label = Erlaubte IP-Adressen
+maintenance_allowed_ips_notice = Kommagetrennt, auch CIDR.
+maintenance_allowed_ips_invalid = Die Liste enthält eine ungültige IP-Adresse oder einen ungültigen CIDR-Bereich.
+maintenance_add_ip = Meine IP
+maintenance_add_server_ip = Server-IP
+maintenance_authentication_mode_label = Zugang mit
+maintenance_authentication_mode_notice = Bei Umleitung oder „nur Status senden“ erscheint kein Passwortfeld.
+maintenance_authentication_mode_url = Link
+maintenance_authentication_mode_password = Passwortfeld auf der Wartungsseite
+maintenance_secret_label = Geheimnis / Passwort
+maintenance_secret_generate = Neu erzeugen
+maintenance_secret_renew = Neues Geheimnis erzeugen, bisherige Links werden ungültig
+maintenance_advanced_title = Antwort und Editor
+maintenance_http_response_code_label = HTTP-Status
+maintenance_silent_mode_label = Antwort
+maintenance_silent_mode_enable = nur Status senden, keine Seite
+maintenance_retry_after_label = Retry-After (Sekunden)
+maintenance_retry_after_notice = Hinweis an Suchmaschinen, wann sie wiederkommen sollen, 0 = aus
+maintenance_editor_label = Editor-Attribute der Ankündigung
+maintenance_editor_notice = z.B. <code>class="form-control cke5-editor" data-profile="default"</code>

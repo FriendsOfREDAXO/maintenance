@@ -1,5 +1,31 @@
 # Changelog
 
+## Version 5.0.0 – 2026-12-01
+
+### Breaking Changes
+
+- Geplante Wartungen neu eintragen, laufende Sperren prüfen.
+- Wartungstexte kontrollieren.
+- Eigenes Fragment `maintenance/frontend.php`: Text über `Maintenance::getFrontendText()` ausgeben.
+
+### Neu
+
+- Alle Sperren in einer Übersicht: Backend, Frontend, einzelne YRewrite-Domains (ersetzt die Ausnahmelisten).
+- Planung mit von/bis, ohne Cronjob.
+- Backend: eigener Text, Vorschau, Ankündigung.
+- Silent Mode: Admins, erlaubte IPs, Link und search_it haben Zugriff.
+- Umbenannte Domains behalten ihre Sperre.
+- Konsole: `status` zeigt Pläne, `on`/`off` sind wiederholbar.
+- Retry-After einstellbar, Hilfe gekürzt.
+- Entwickler: `block_frontend` ersetzt `all_domains_locked`. `isHostAllowed()`, `isYrewriteDomainAllowed()` und `MAINTENANCE_MEDIA_UNBLOCK_LIST` sind ohne Funktion.
+
+### Security
+
+- IP-Ausnahmen: nur gültige Adressen und CIDR-Bereiche.
+- XSS in der Wartungsseite, CSRF beim Sperren.
+- `?rex_media_file=…` umgeht die Sperre nicht mehr.
+- 2FA gilt auch für Admins und im Frontend.
+
 ## Version 4.1.0 – 2026-03-18
 
 ### Neue Features
