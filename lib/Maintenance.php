@@ -113,6 +113,11 @@ class Maintenance
      */
     private static function isIpInCidr(string $ip, string $cidr): bool
     {
+        // An invalid prefix would be cast to 0 and match every address
+        if (true !== (new self())->checkIp($cidr)) {
+            return false;
+        }
+
         if (!str_contains($cidr, '/')) {
             return $ip === $cidr;
         }

@@ -25,8 +25,12 @@ $domains = rex_yrewrite::getDomains();
 $domainStatus = (array) $addon->getConfig('domain_status', []);
 $allDomainsLocked = (bool) $addon->getConfig('all_domains_locked', false);
 
+$csrfToken = rex_csrf_token::factory('maintenance_domains');
+
 // Formular abgesendet?
-if (rex_post('save', 'bool')) {
+if (rex_post('save', 'bool') && !$csrfToken->isValid()) {
+    echo rex_view::error(rex_i18n::msg('csrf_token_invalid'));
+} elseif (rex_post('save', 'bool')) {
     // Globale Option für alle Domains speichern
     $allDomainsLocked = rex_post('all_domains_locked', 'bool', false);
     $addon->setConfig('all_domains_locked', $allDomainsLocked);
@@ -52,6 +56,7 @@ if (rex_post('save', 'bool')) {
 
 // Tabelle mit Domains erstellen
 $content = '<form action="' . rex_url::currentBackendPage() . '" method="post">';
+$content .= $csrfToken->getHiddenField();
 
 // Option für alle Domains
 $content .= '<div class="form-group">';
