@@ -1,5 +1,27 @@
 # Changelog
 
+## Unveröffentlicht
+
+### Breaking Changes
+
+- Ausnahmen für Hosts und YRewrite-Domains (`allowed_domains`, `allowed_yrewrite_domains`) entfallen.
+- Die Wartungsseite hat einen Text statt Deutsch/Englisch, der Sprachumschalter entfällt.
+- Silent Mode lässt IP-Ausnahmen, Link und angemeldete Benutzer durch.
+- Admins mit aktiver 2FA sehen das gesperrte Frontend erst nach der Bestätigung.
+
+### Neu
+
+- Alle Sperren in einer Tabelle, Planung je Zeile ohne Cronjob.
+- Ankündigung, Text und Vorschau fürs Backend, Feld für Retry-After.
+- `maintenance:mode status` zeigt geplante Zeiträume.
+
+### Bugfixes
+
+- Ungültige CIDR-Einträge geben nicht mehr jede IP frei.
+- Benutzer mit aktiver 2FA kommen nach der Bestätigung ins gesperrte Frontend, bisher blieben sie ausgesperrt.
+- Escaping im Reload-Link, CSRF-Token beim Sperren.
+- `maintenance:mode on|off` ist erfolgreich, wenn der Zustand schon stimmt. `all off` entsperrt auch einzelne Domains.
+
 ## Version 4.1.0 – 2026-03-18
 
 ### Neue Features
