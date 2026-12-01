@@ -647,7 +647,10 @@ class Maintenance
         // Path relative to the installation, which may be in a subdirectory
         $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
         $base = trim((string) parse_url(rex::getServer(), PHP_URL_PATH), '/');
-        if ('' !== $base && str_starts_with($path . '/', $base . '/')) {
+        if ('' !== $base) {
+            if (!str_starts_with($path . '/', $base . '/')) {
+                return false;
+            }
             $path = trim(substr($path, strlen($base)), '/');
         }
 

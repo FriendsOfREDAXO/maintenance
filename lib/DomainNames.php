@@ -20,8 +20,9 @@ final class DomainNames
     {
         $renamed = array_diff_assoc(array_intersect_key($old, $new), $new);
 
-        // Remove all old names first, so that swapped names do not overwrite each other
-        $result = array_diff_key($values, array_flip($renamed));
+        // Remove all old and new names first, so that swapped names do not overwrite each other
+        // and a renamed domain does not inherit the values of a deleted one
+        $result = array_diff_key($values, array_flip($renamed), array_flip(array_intersect_key($new, $renamed)));
         foreach ($renamed as $id => $name) {
             if (isset($values[$name])) {
                 $result[$new[$id]] = $values[$name];

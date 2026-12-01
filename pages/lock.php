@@ -56,11 +56,13 @@ if (rex_post('save', 'bool')) {
         $posted = array_filter(rex_post($key, 'array', []), is_string(...));
         $old = $row['schedule'];
         // The state may have changed since the form was opened, so only apply what the user has changed
-        $row['was'] = ['locked' => $posted['was_locked'] ?? '0', 'start' => $posted['was_start'] ?? '', 'end' => $posted['was_end'] ?? ''];
-        $lockedChanged = isset($posted['locked']) !== ('1' === $row['was']['locked']);
+        $was = ['locked' => $posted['was_locked'] ?? '0', 'start' => $posted['was_start'] ?? '', 'end' => $posted['was_end'] ?? ''];
+        // After an error, the next submit is compared with the currently stored state
+        $row['was'] = ['locked' => $row['locked'] ? '1' : '0', 'start' => Schedule::toInput($old['start']), 'end' => Schedule::toInput($old['end'])];
+        $lockedChanged = isset($posted['locked']) !== ('1' === $was['locked']);
         // Planning is restricted to admins
-        $startChanged = $isAdmin && ($posted['start'] ?? '') !== $row['was']['start'];
-        $endChanged = $isAdmin && ($posted['end'] ?? '') !== $row['was']['end'];
+        $startChanged = $isAdmin && ($posted['start'] ?? '') !== $was['start'];
+        $endChanged = $isAdmin && ($posted['end'] ?? '') !== $was['end'];
         if (!$lockedChanged && !$startChanged && !$endChanged) {
             continue;
         }

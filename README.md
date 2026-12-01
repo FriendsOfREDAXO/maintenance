@@ -44,11 +44,17 @@ Menü: `F` Frontend (halb gefüllt: nur einzelne Domains), `B` Backend.
 
 ```bash
 php redaxo/bin/console maintenance:mode status
-php redaxo/bin/console maintenance:mode frontend on|off
-php redaxo/bin/console maintenance:mode backend on|off
-php redaxo/bin/console maintenance:mode all on|off
-php redaxo/bin/console maintenance:mode domain example.com --lock|--unlock
+php redaxo/bin/console maintenance:mode frontend on
+php redaxo/bin/console maintenance:mode frontend off
+php redaxo/bin/console maintenance:mode backend on
+php redaxo/bin/console maintenance:mode backend off
+php redaxo/bin/console maintenance:mode all on
+php redaxo/bin/console maintenance:mode all off
+php redaxo/bin/console maintenance:mode domain example.com --lock
+php redaxo/bin/console maintenance:mode domain example.com --unlock
 ```
+
+`all off` hebt auch die Sperren einzelner Domains auf, `all on` stellt sie nicht wieder her.
 
 ### Anpassen
 
