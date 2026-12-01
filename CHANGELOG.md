@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## Version 5.0.0 – 2026-12-01
 
 ### Breaking Changes
 
