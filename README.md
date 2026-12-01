@@ -53,7 +53,6 @@ php redaxo/bin/console maintenance:mode domain example.com --lock|--unlock
 ### Anpassen
 
 - **Eigene Wartungsseite:** `redaxo/src/addons/project/fragments/maintenance/frontend.php`
-- **Medien freigeben:** Extension Point `MAINTENANCE_MEDIA_UNBLOCK_LIST`, Array mit Dateinamen.
 - **search_it:** wird automatisch durchgelassen.
 
 ## Credits

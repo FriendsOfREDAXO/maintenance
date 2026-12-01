@@ -5,7 +5,11 @@
 ### Breaking Changes
 
 - Ausnahmen für Hosts und YRewrite-Domains (`allowed_domains`, `allowed_yrewrite_domains`) entfallen.
-- Die Wartungsseite hat einen Text statt Deutsch/Englisch, der Sprachumschalter entfällt.
+- Die Wartungsseite hat einen Text statt Deutsch/Englisch, der Sprachumschalter entfällt. Die eingestellte Überschrift wird jetzt angezeigt.
+- Eigene Fragmente `maintenance/frontend.php` zeigen weiter die alten Texte, bis sie `Maintenance::getFrontendText()` verwenden.
+- Alte Zeitpläne (`scheduled_start`, `scheduled_end`) werden nicht übernommen. Eine gerade laufende geplante Sperre bleibt bestehen und muss von Hand aufgehoben werden.
+- `all_domains_locked` geht in `block_frontend` auf. Die Backend-Seiten haben neue Adressen.
+- Der Extension Point `MAINTENANCE_MEDIA_UNBLOCK_LIST` entfällt. Der Media Manager liefert Bilder ohnehin vor der Sperre aus, die Ausnahme ließ dagegen jede Seite durch.
 - Silent Mode lässt IP-Ausnahmen, Link und angemeldete Benutzer durch.
 - Admins mit aktiver 2FA sehen das gesperrte Frontend erst nach der Bestätigung.
 
@@ -19,6 +23,7 @@
 
 - Ungültige CIDR-Einträge geben nicht mehr jede IP frei.
 - Benutzer mit aktiver 2FA kommen nach der Bestätigung ins gesperrte Frontend, bisher blieben sie ausgesperrt.
+- Das Reload-Intervall wird als Zahl ausgegeben (XSS).
 - Escaping im Reload-Link, CSRF-Token beim Sperren.
 - `maintenance:mode on|off` ist erfolgreich, wenn der Zustand schon stimmt. `all off` entsperrt auch einzelne Domains.
 
