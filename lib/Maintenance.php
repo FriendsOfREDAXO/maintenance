@@ -256,9 +256,9 @@ class Maintenance
         rex_backend_login::createUser();
         $user = rex::getUser();
 
-        // Admins always have access, regardless of settings
+        // Admins have access regardless of settings, but only after completing 2FA
         if ($user instanceof rex_user && $user->isAdmin()) {
-            return true;
+            return !self::is2FARequiredAndNotCompleted();
         }
 
         // Check if the REDAXO user should be blocked
@@ -377,14 +377,6 @@ class Maintenance
             return;
         }
 
-        // Silent mode check early: Only send HTTP status, no further processing
-        $silentMode = (bool) self::getConfig('silent_mode', false);
-        if ($silentMode) {
-            $responsecode = (int) self::getConfig('http_response_code', 503);
-            header('HTTP/1.1 ' . $responsecode);
-            exit;
-        }
-
         // Allow search_it indexer requests originating from the server itself.
         // search_it crawls articles via HTTP socket with ?search_it_build_index=do-it.
         // These requests come from loopback/server IP and must receive real content, not the maintenance page.
@@ -442,6 +434,13 @@ class Maintenance
         // Block everything that has not been allowed so far as chosen in the settings
         $redirect_url = (string) self::getConfig('redirect_frontend_to_url', '');
         $responsecode = (int) self::getConfig('http_response_code', 503);
+
+        // Silent mode: only send the HTTP status, no content
+        if (self::getBoolConfig('silent_mode')) {
+            header('HTTP/1.1 ' . $responsecode);
+            rex_response::sendCacheControl();
+            exit;
+        }
 
         // Redirect if configured
         if ('' !== $redirect_url) {

@@ -115,12 +115,12 @@ class rex_maintenance_mode_command extends rex_console_command
             return Command::INVALID;
         }
 
-        $currentState = $addon->getConfig('block_frontend', 0);
+        $currentState = (int) $addon->getConfig('block_frontend', 0);
         $newState = ('on' === $state) ? 1 : 0;
 
         if ($currentState === $newState) {
             $io->info('Frontend maintenance is already ' . $state);
-            return Command::FAILURE;
+            return Command::SUCCESS;
         }
 
         $addon->setConfig('block_frontend', $newState);
@@ -135,12 +135,12 @@ class rex_maintenance_mode_command extends rex_console_command
             return Command::INVALID;
         }
 
-        $currentState = $addon->getConfig('block_backend', 0);
+        $currentState = (int) $addon->getConfig('block_backend', 0);
         $newState = ('on' === $state) ? 1 : 0;
 
         if ($currentState === $newState) {
             $io->info('Backend maintenance is already ' . $state);
-            return Command::FAILURE;
+            return Command::SUCCESS;
         }
 
         $addon->setConfig('block_backend', $newState);
@@ -191,6 +191,9 @@ class rex_maintenance_mode_command extends rex_console_command
         $addon->setConfig('block_frontend', $newState);
         $addon->setConfig('block_backend', $newState);
         $addon->setConfig('all_domains_locked', (bool) $newState);
+        if (!$newState) {
+            $addon->setConfig('domain_status', []);
+        }
 
         $io->success('All maintenance modes ' . ($newState ? 'activated' : 'deactivated'));
         return Command::SUCCESS;
