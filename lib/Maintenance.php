@@ -292,7 +292,7 @@ class Maintenance
             $otp = one_time_password::getInstance();
 
             // If 2FA is enabled for the user but not verified, deny access
-            if ($otp->isEnabled() && !$otp->isVerified()) {
+            if ($otp->isEnabled() && !self::isBackendSessionVerified($otp)) {
                 return true;
             }
         } catch (Throwable $e) {
@@ -301,6 +301,21 @@ class Maintenance
         }
 
         return false;
+    }
+
+    /**
+     * 2factor_auth stores the verification in the backend session namespace, which isVerified() can not see
+     * in the frontend. A passkey login replaces the second factor.
+     */
+    private static function isBackendSessionVerified(one_time_password $otp): bool
+    {
+        $backendSession = $_SESSION[rex::getProperty('instname') . '_backend'] ?? [];
+        if ((bool) ($backendSession['otp_verified'] ?? false)) {
+            return true;
+        }
+
+        // Available since 2factor_auth 2.5
+        return method_exists($otp, 'isPasskeyLogin') && $otp->isPasskeyLogin();
     }
 
     /**
