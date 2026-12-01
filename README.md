@@ -58,5 +58,5 @@ php redaxo/bin/console maintenance:mode domain example.com --lock|--unlock
 
 ## Credits
 
-[Friends Of REDAXO](https://github.com/FriendsOfREDAXO), Projekt-Lead: [Simon Krull](https://github.com/crydotsnake), [Thomas Skerbis](https://github.com/skerbis).
+[Friends Of REDAXO](https://github.com/FriendsOfREDAXO), Projekt-Lead: [Simon Krull](https://github.com/crydotsnake), [Thomas Skerbis](https://github.com/skerbis), [Marco Hanke](https://github.com/marcohanke).
 Danke an [Christian Gehrke](https://github.com/chrison94), [Joachim Dörr](https://github.com/joachimdoerr), [Thorben](https://github.com/eaCe), [Oliver Kreischer](https://github.com/olien), [Alexander Walther](https://www.alexplus.de) u. v. a.
