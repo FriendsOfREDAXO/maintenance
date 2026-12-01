@@ -1,5 +1,6 @@
 <?php
 
+use FriendsOfREDAXO\Maintenance\Schedule;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -79,7 +80,6 @@ class rex_maintenance_mode_command extends rex_console_command
     {
         $blockFrontend = $addon->getConfig('block_frontend', 0);
         $blockBackend = $addon->getConfig('block_backend', 0);
-        $allDomainsLocked = $addon->getConfig('all_domains_locked', false);
         $domainStatus = $addon->getConfig('domain_status', []);
 
         $io->section('Current Status');
@@ -87,7 +87,6 @@ class rex_maintenance_mode_command extends rex_console_command
         $io->text([
             'Frontend: ' . ($blockFrontend ? '<fg=red>LOCKED</>' : '<fg=green>Open</>'),
             'Backend: ' . ($blockBackend ? '<fg=red>LOCKED</>' : '<fg=green>Open</>'),
-            'All Domains: ' . ($allDomainsLocked ? '<fg=red>LOCKED</>' : '<fg=green>Open</>'),
         ]);
 
         if (!empty($domainStatus) && rex_addon::exists('yrewrite') && rex_addon::get('yrewrite')->isAvailable()) {
@@ -103,6 +102,23 @@ class rex_maintenance_mode_command extends rex_console_command
             } else {
                 $io->text('No domains locked');
             }
+        }
+
+        $plans = [];
+        $schedules = (array) $addon->getConfig('schedules', []);
+        $areas = ['Frontend' => $schedules['frontend'] ?? null, 'Backend' => $schedules['backend'] ?? null];
+        if (rex_addon::get('yrewrite')->isAvailable()) {
+            $areas += (array) ($schedules['domains'] ?? []);
+        }
+        foreach ($areas as $name => $value) {
+            $entry = Schedule::normalize($value);
+            if ('' !== $entry['start'] || '' !== $entry['end']) {
+                $plans[] = $name . ': ' . ($entry['start'] ?: '-') . ' until ' . ($entry['end'] ?: '-');
+            }
+        }
+        if ([] !== $plans) {
+            $io->section('Planned');
+            $io->listing($plans);
         }
 
         return Command::SUCCESS;
@@ -190,7 +206,6 @@ class rex_maintenance_mode_command extends rex_console_command
 
         $addon->setConfig('block_frontend', $newState);
         $addon->setConfig('block_backend', $newState);
-        $addon->setConfig('all_domains_locked', (bool) $newState);
         if (!$newState) {
             $addon->setConfig('domain_status', []);
         }

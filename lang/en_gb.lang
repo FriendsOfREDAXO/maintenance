@@ -1,114 +1,103 @@
 // Addon-Package
 
 maintenance_title = Maintenance Mode
-maintenance_frontend_title = Website Frontend
-maintenance_backend_title = REDAXO Backend
 maintenance_docs_title = Documentation
-
-maintenance_update_interval_field_label = Update interval
-maintenance_update_interval_field_notice = Enter the number of seconds after which the page is automatically reloaded. Set 0 to deactivate the automatic refresh. Default value: 60 seconds
-
-// Console-Commands
-
+maintenance_cronjob_scheduled_name = Check scheduled maintenance
 maintenance_mode_command_description = Turns the maintenance mode on or off
-maintenance_mode_command_state_description = Set maintenance mode: on or off
-
-maintenance_mode_activated = Maintenance mode activated
-maintenance_mode_deactivated = Maintenance mode deactivated
-maintenance_mode_already_activated = Maintenance mode is already activated
-maintenance_mode_already_deactivated = Maintenance mode is already deactivated
-maintenance_mode_invalid = Invalid argument! Use "on" or "off"
-
-// Backend Settings Page
-
-maintenance_backend_headline_label = Backend Headline  
-maintenance_backend_headline_notice = Enter any headline for the maintenance mode screen in the backend. The default headline is: "Maintenance / Wartung". 
-
-maintenance_settings_backend_title = Maintenance Mode Settings for the REDAXO Backend
-
-maintenance_block_backend_label = Activate maintenance mode
-maintenance_block_backend_true = 🔴 Maintenance mode activated
-maintenance_block_backend_false = 🟢 Maintenance mode deactivated
-
-maintenance_redirect_backend_to_url_label = Redirect to (optional)
-maintenance_redirect_backend_to_url_notice = Specify the URL to which users will be redirected when the REDAXO backend is in maintenance mode.
-
-// Frontend Settings Page
-
-maintenance_frontend_headline_label = Frontend Headline  
-maintenance_frontend_headline_notice = Enter any headline for the maintenance mode screen in the frontend. The default headline is: "Maintenance / Wartung".
-
-maintenance_settings_frontend_title = Maintenance Mode Settings for the Website Frontend
-
-maintenance_general_title = General
-
-maintenance_block_frontend_label = Activate maintenance mode
-maintenance_block_frontend_false = 🟢 Maintenance mode deactivated
-maintenance_block_frontend_true = 🔴 Maintenance mode activated
-
-maintenance_block_frontend_rex_user_label = Lock out REDAXO users as well
-maintenance_block_frontend_rex_user_false = 🆗 Logged-in REDAXO users still have access
-maintenance_block_frontend_rex_user_true = 🚷 Lock out REDAXO users as well
-maintenance_block_frontend_rex_user_notice = If activated, only administrators and people with a password or link will have access to the frontend.
-
-maintenance_authentification_mode_label = Authentication
-maintenance_authentification_mode_notice = Choose the authentication method to gain access.
-
-maintenance_authentification_mode_none = No Authentication
-maintenance_authentification_mode_password = 🔑 Password
-maintenance_authentification_mode_url = 🔗 Secret URL (default)
-
-maintenance_secret_label = Password
-maintenance_secret_notice = Enter any text here (password, passphrase, e.g., <code>{0}</code>) that should be used to access the site via secret URL or password entry.
-
-maintenance_redirect_frontend_to_url_label = Redirect to (optional)
-maintenance_redirect_frontend_to_url_notice = Specify the URL to which visitors will be redirected when the website is in maintenance mode.
-
-maintenance_block_frontend_session_label = Lock out logged-in users
-maintenance_block_frontend_session_notice =
-
-
-maintenance_http_response_code_label = Desired Response Header
-maintenance_http_response_code_503 = 503 - HTTP_SERVICE_UNAVAILABLE (recommended if the website is temporarily unavailable)
-maintenance_http_response_code_403 = 403 - HTTP_FORBIDDEN (Access to a resource is permanently forbidden)
-
-maintenance_retry_after_label = Retry-After Header (seconds)
-maintenance_retry_after_notice = Tells clients after how many seconds they should try again. 0 = no header, recommended: 3600 (1 hour)
-
-maintenance_announcement_title = Maintenance Announcement
-
-maintenance_announcement_label = Text
-maintenance_announcement_notice = Inform visitors when the maintenance window will set the maintenance mode. Output via <code>\FriendsOfRedaxo\Maintenance\Maintenance::showAnnouncement()</code>.
-
-maintenance_announcement_start_date_label = Start Date
-maintenance_announcement_start_date_notice = Date from <strong>when the announcement should be shown</strong>. Not from when the website will switch to maintenance mode. Current server time: <code>{0}</code>.
-
-maintenance_announcement_end_date_label = End Date
-maintenance_announcement_end_date_notice = Date <strong>until when the announcement should be shown</strong>. Current server time: <code>{0}</code>.
-
-maintenance_allowed_access_title = Exceptions
-
-maintenance_allowed_ips_label = List of allowed IP addresses
-maintenance_allowed_ips_notice = Enter IP address(es) that should still have access to the frontend. Separate multiple entries with commas. Single IPs (<code>192.168.1.10</code>) and CIDR ranges (<code>192.168.1.0/24</code>, <code>2001:db8::/32</code>) are supported.
-maintenance_your_ip = Your IP
-maintenance_server_ip = Server IP
-maintenance_add_ip = Add
-maintenance_add_server_ip = Add Server IP
-
-maintenance_allowed_domains_label = List of allowed domains
-maintenance_allowed_domains_notice = Enter domains that should not be blocked.
-
-maintenance_allowed_yrewrite_domains_label = List of allowed YRewrite domains
-maintenance_allowed_yrewrite_domains_notice = Enter YRewrite domains that should not be blocked.
-
-// Backend Maintenance Page
 maintenance_backend_maintenance = Backend Maintenance
 maintenance_backend_maintenance_message = The REDAXO backend is in maintenance mode and temporarily unavailable.
 maintenance_contact_admin = Please contact the administrator for further information.
 maintenance_back_to_website = Back to website
 maintenance_logout = Logout
-
-// Impersonate Mode Warnings
 maintenance_impersonate_warning_title = Maintenance mode active - User blocked
 maintenance_impersonate_warning_message = Backend maintenance mode is activated. The user {0} whose identity you have assumed would normally be locked out of the backend. You still have access as an administrator.
 maintenance_impersonate_ok = Got it
+
+// Pages
+
+maintenance_lock_title = Locks
+maintenance_settings_title = Settings
+maintenance_settings_frontend = Frontend
+maintenance_settings_backend = Backend
+maintenance_settings_advanced = Advanced
+maintenance_settings_exceptions = Exceptions
+
+// Locks
+
+maintenance_lock_backend = Backend
+maintenance_lock_backend_label = REDAXO backend
+maintenance_lock_backend_notice = for all domains, except admins
+maintenance_lock_frontend = Frontend
+maintenance_lock_all_domains = All domains
+maintenance_lock_all_domains_notice = including domains added later
+maintenance_lock_col_locked = Locked
+maintenance_lock_col_start = Planned from
+maintenance_lock_col_end = Planned until
+maintenance_lock_col_status = Status
+maintenance_lock_col_link = Access link
+maintenance_lock_status_open = Open
+maintenance_lock_status_planned = Planned
+maintenance_lock_status_locked = Locked
+maintenance_lock_status_locked_all = Locked by all
+maintenance_lock_status_locked_until = Locked until
+maintenance_lock_redirect = Redirects to {0} when locked
+maintenance_lock_silent = HTTP status only
+maintenance_lock_silent_warning = Only the HTTP status is sent and no secret is set. Nobody gets through without logging in or an allowed IP.
+maintenance_lock_error_date = {0}: invalid date.
+maintenance_lock_error_end = {0}: "Planned until" must be in the future and after "Planned from".
+maintenance_lock_saved = The locks have been saved.
+maintenance_indicator_domains = {0} of {1} domains locked
+maintenance_copy_password = Copy password
+
+// Maintenance page
+
+maintenance_page_title_frontend = Maintenance page frontend
+maintenance_page_title_backend = Maintenance page backend
+maintenance_headline_label = Headline
+maintenance_text_label = Text
+maintenance_redirect_label = URL
+maintenance_redirect_notice = Redirects to this URL when locked. Empty = show maintenance page.
+maintenance_redirect_invalid = Please enter a valid URL.
+maintenance_redirect_loop = The URL is behind the lock itself and would cause an endless loop.
+maintenance_update_interval_label = Reload
+maintenance_update_interval_notice = 0 = never
+maintenance_preview_title = Preview
+maintenance_preview_open = Open preview
+
+// Announcement
+
+maintenance_announcement_title_frontend = Maintenance announcement frontend
+maintenance_announcement_title_backend = Maintenance announcement backend
+maintenance_announcement_notice_frontend = Shown during the period on the maintenance page and in the template where this code is placed:
+maintenance_announcement_notice_backend = Shown automatically at the top of the backend during the period.
+maintenance_announcement_start = Show from
+maintenance_announcement_end = Show until
+maintenance_copy = Copy
+
+// Exceptions
+
+maintenance_exceptions_title = Access despite the frontend lock
+maintenance_rex_user_label = Logged-in REDAXO users
+maintenance_rex_user_notice = Admins always have access.
+maintenance_rex_user_allowed = may see the frontend
+maintenance_rex_user_blocked = are locked out
+maintenance_allowed_ips_label = Allowed IP addresses
+maintenance_allowed_ips_notice = Comma separated, CIDR supported.
+maintenance_allowed_ips_invalid = The list contains an invalid IP address or CIDR range.
+maintenance_add_ip = My IP
+maintenance_add_server_ip = Server IP
+maintenance_authentication_mode_label = Access by
+maintenance_authentication_mode_notice = With a redirect or "status only" no password field is shown.
+maintenance_authentication_mode_url = Link
+maintenance_authentication_mode_password = Password field on the maintenance page
+maintenance_secret_label = Secret / password
+maintenance_secret_generate = Generate new
+maintenance_secret_renew = Generate a new secret, existing links become invalid
+maintenance_advanced_title = Response and editor
+maintenance_http_response_code_label = HTTP status
+maintenance_silent_mode_label = Response
+maintenance_silent_mode_enable = send status only, no page
+maintenance_retry_after_label = Retry-After (seconds)
+maintenance_retry_after_notice = Tells search engines when to come back, 0 = off
+maintenance_editor_label = Editor attributes of the announcement
+maintenance_editor_notice = e.g. <code>class="form-control cke5-editor" data-profile="default"</code>

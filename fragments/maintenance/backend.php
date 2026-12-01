@@ -115,9 +115,9 @@ $maintenanceBackendUpdateIntervalNumber = rex_config::get('maintenance', 'mainte
             <line x1="23" y1="11" x2="17" y2="11"></line>
         </svg>
         
-        <h1 class="maintenance-title"><?= $addon->i18n('maintenance_backend_maintenance') ?></h1>
+        <h1 class="maintenance-title"><?= rex_escape($addon->getConfig('maintenance_backend_headline', $addon->i18n('maintenance_backend_maintenance'))) ?></h1>
         <div class="maintenance-message">
-            <p><?= $addon->i18n('maintenance_backend_maintenance_message') ?></p>
+            <p><?= nl2br(rex_escape($addon->getConfig('maintenance_backend_text', $addon->i18n('maintenance_backend_maintenance_message')))) ?></p>
             <p><?= $addon->i18n('maintenance_contact_admin') ?></p>
         </div>
         

@@ -12,6 +12,7 @@ use rex_extension;
 use rex_extension_point;
 use rex_fragment;
 use rex_login;
+use rex_path;
 use rex_response;
 use rex_user;
 use rex_yrewrite;
@@ -20,9 +21,12 @@ use Throwable;
 use function chr;
 use function count;
 use function in_array;
+use function is_string;
 
 use const FILTER_VALIDATE_IP;
 use const FILTER_VALIDATE_URL;
+use const PHP_URL_HOST;
+use const PHP_URL_PATH;
 
 /**
  * Class Maintenance.
@@ -153,38 +157,20 @@ class Maintenance
     }
 
     /**
-     * Checks if the current host is allowed.
      * @api
+     * @deprecated the host whitelist has been removed, always returns false
      */
     public static function isHostAllowed(): bool
     {
-        $host = rex_server('HTTP_HOST', 'string', '');
-        $allowedHosts = (string) self::getConfig('allowed_domains', '');
-
-        if ('' !== $allowedHosts) {
-            $allowedHostsArray = explode(',', $allowedHosts);
-            return in_array($host, $allowedHostsArray, true);
-        }
-
         return false;
     }
 
     /**
-     * Checks if the current YRewrite domain is allowed.
      * @api
+     * @deprecated the YRewrite domain whitelist has been removed, always returns false
      */
     public static function isYrewriteDomainAllowed(): bool
     {
-        if ($ydomain = rex_yrewrite::getDomainByArticleId(rex_article::getCurrentId(), rex_clang::getCurrentId())) {
-            $yrewrite_domain = $ydomain->getHost();
-            $allowedDomains = (string) self::getConfig('allowed_yrewrite_domains', '');
-
-            if ('' !== $allowedDomains) {
-                $allowedDomainsArray = explode('|', $allowedDomains);
-                return in_array($yrewrite_domain, $allowedDomainsArray, true);
-            }
-        }
-
         return false;
     }
 
@@ -194,12 +180,6 @@ class Maintenance
      */
     public static function isDomainInMaintenance(): bool
     {
-        // Check if all domains are locked globally
-        $allDomainsLocked = (bool) self::getConfig('all_domains_locked', false);
-        if ($allDomainsLocked) {
-            return true;
-        }
-
         // Check individual domain status
         if (!rex_addon::exists('yrewrite') || !rex_addon::get('yrewrite')->isAvailable()) {
             return false;
@@ -338,41 +318,51 @@ class Maintenance
     }
 
     /**
-     * Checks and applies scheduled maintenance mode (automatic activation/deactivation).
-     * Called on every request to check if maintenance should be auto-enabled or auto-disabled.
+     * Applies reached start and end times to the lock states. Called on every request.
      */
     public static function checkScheduledMaintenance(): void
     {
         $addon = self::getAddOn();
+        $schedules = (array) self::getConfig('schedules', []);
+        $domainStatus = (array) self::getConfig('domain_status', []);
         $now = time();
+        $changed = false;
 
-        $scheduledStart = (string) self::getConfig('scheduled_start', '');
-        $scheduledEnd = (string) self::getConfig('scheduled_end', '');
+        foreach (['frontend', 'backend'] as $area) {
+            $entry = Schedule::normalize($schedules[$area] ?? null);
+            $locked = self::getBoolConfig('block_' . $area);
+            [$newEntry, $newLocked] = Schedule::advance($entry, $locked, $now);
 
-        // Parse scheduled times
-        $startTime = '' !== $scheduledStart ? strtotime($scheduledStart) : false;
-        $endTime = '' !== $scheduledEnd ? strtotime($scheduledEnd) : false;
-
-        $blockFrontend = self::getBoolConfig('block_frontend', false);
-
-        // Auto-activate: If we're past start time and before end time, enable maintenance
-        if (false !== $startTime && $now >= $startTime) {
-            if (false === $endTime || $now < $endTime) {
-                // Should be in maintenance mode
-                if (!$blockFrontend) {
-                    $addon->setConfig('block_frontend', true);
-                }
+            if ($newLocked !== $locked) {
+                $addon->setConfig('block_' . $area, (int) $newLocked);
+            }
+            if ($newEntry !== $entry) {
+                $schedules[$area] = $newEntry;
+                $changed = true;
             }
         }
 
-        // Auto-deactivate: If we're past end time, disable maintenance
-        if (false !== $endTime && $now >= $endTime) {
-            if ($blockFrontend) {
-                $addon->setConfig('block_frontend', false);
-                // Clear scheduled times after successful deactivation
-                $addon->setConfig('scheduled_start', '');
-                $addon->setConfig('scheduled_end', '');
+        $domainsChanged = false;
+        foreach ((array) ($schedules['domains'] ?? []) as $name => $value) {
+            $entry = Schedule::normalize($value);
+            $locked = (bool) ($domainStatus[$name] ?? false);
+            [$newEntry, $newLocked] = Schedule::advance($entry, $locked, $now);
+
+            if ($newLocked !== $locked) {
+                $domainStatus[$name] = $newLocked;
+                $domainsChanged = true;
             }
+            if ($newEntry !== $entry) {
+                $schedules['domains'][$name] = $newEntry;
+                $changed = true;
+            }
+        }
+
+        if ($domainsChanged) {
+            $addon->setConfig('domain_status', $domainStatus);
+        }
+        if ($changed) {
+            $addon->setConfig('schedules', $schedules);
         }
     }
 
@@ -401,16 +391,6 @@ class Maintenance
 
         // If the IP address is allowed, do not block the request
         if (self::isIpAllowed()) {
-            return;
-        }
-
-        // If YRewrite is installed and the domain is allowed, do not block the request
-        if (rex_addon::exists('yrewrite') && rex_addon::get('yrewrite')->isAvailable() && self::isYrewriteDomainAllowed()) {
-            return;
-        }
-
-        // If the host is allowed, do not block the request
-        if (self::isHostAllowed()) {
             return;
         }
 
@@ -453,6 +433,10 @@ class Maintenance
         // Silent mode: only send the HTTP status, no content
         if (self::getBoolConfig('silent_mode')) {
             header('HTTP/1.1 ' . $responsecode);
+            $retryAfter = (int) self::getConfig('retry_after', 0);
+            if ($retryAfter > 0) {
+                header('Retry-After: ' . $retryAfter);
+            }
             rex_response::sendCacheControl();
             exit;
         }
@@ -527,29 +511,38 @@ class Maintenance
         $page = self::getAddOn()->getProperty('page');
 
         if (self::getBoolConfig('block_backend', false)) {
-            $page['title'] .= ' <span class="label label-info pull-right">B</span>';
-            $page['icon'] .= ' fa-toggle-on block_backend';
+            $page['title'] .= ' <span class="label maintenance-label pull-right">B</span>';
+            $page['icon'] .= ' fa-toggle-on block_backend text-danger';
             self::getAddOn()->setProperty('page', $page);
         }
 
-        if (self::getBoolConfig('block_frontend', false)) {
-            $page['title'] .= ' <span class="label label-danger pull-right">F</span>';
-            $page['icon'] .= ' fa-toggle-on block_frontend';
-
-            // Check for domain-based maintenance - nur wenn Frontend-Wartung aktiv
-            // Badge nur für einzelne Domains, nicht wenn alle gesperrt sind
-            $domainStatus = (array) self::getConfig('domain_status', []);
-            $allDomainsLocked = (bool) self::getConfig('all_domains_locked', false);
-            $activeDomains = array_filter($domainStatus);
-
-            if (!$allDomainsLocked && !empty($activeDomains)) {
-                $count = count($activeDomains);
-                $page['title'] .= ' <span class="label label-purple pull-right" title="Domain-Wartung aktiv">D:' . $count . '</span>';
-                $page['icon'] .= ' fa-sitemap';
-            }
+        [$lockedDomains, $domains] = self::countLockedDomains();
+        if (self::getBoolConfig('block_frontend', false) || ($domains > 0 && $lockedDomains === $domains)) {
+            $page['title'] .= ' <span class="label maintenance-label pull-right">F</span>';
+            $page['icon'] .= ' fa-toggle-on block_frontend text-danger';
+        } elseif ($lockedDomains > 0) {
+            $title = rex_escape(self::getAddOn()->i18n('maintenance_indicator_domains', (string) $lockedDomains, (string) $domains));
+            $page['title'] .= ' <span class="label maintenance-label maintenance-label-partial pull-right" title="' . $title . '">F</span>';
+            $page['icon'] .= ' fa-toggle-on block_frontend text-danger';
         }
 
         self::getAddOn()->setProperty('page', $page);
+    }
+
+    /**
+     * @return array{int, int} Number of locked domains and of all domains
+     */
+    private static function countLockedDomains(): array
+    {
+        if (!rex_addon::get('yrewrite')->isAvailable()) {
+            return [0, 0];
+        }
+
+        $domains = rex_yrewrite::getDomains();
+        unset($domains['default']);
+        $locked = array_intersect_key(array_filter((array) self::getConfig('domain_status', [])), $domains);
+
+        return [count($locked), count($domains)];
     }
 
     /**
@@ -567,17 +560,80 @@ class Maintenance
      */
     public static function getAnnouncement(): string
     {
-        $start_date = (string) self::getConfig('announcement_start_date', '');
-        if ('' !== $start_date) {
-            $start = strtotime($start_date);
-            $end = strtotime((string) self::getConfig('announcement_end_date', ''));
-            $now = time();
-            if ($start && $end && $now >= $start && $now <= $end) {
-                return (string) self::getConfig('announcement', '');
-            }
+        return self::getActiveAnnouncement('announcement');
+    }
+
+    /**
+     * Gets the backend announcement if within its period.
+     */
+    public static function getBackendAnnouncement(): string
+    {
+        return self::getActiveAnnouncement('backend_announcement');
+    }
+
+    private static function getActiveAnnouncement(string $key): string
+    {
+        $start = strtotime((string) self::getConfig($key . '_start_date', ''));
+        $end = strtotime((string) self::getConfig($key . '_end_date', ''));
+        $now = time();
+
+        if (false !== $start && false !== $end && $now >= $start && $now <= $end) {
+            return (string) self::getConfig($key, '');
         }
 
         return '';
+    }
+
+    /**
+     * Gets the text of the frontend maintenance page.
+     */
+    public static function getFrontendText(): string
+    {
+        $text = self::getConfig('maintenance_frontend_text');
+        if (null !== $text) {
+            return (string) $text;
+        }
+
+        // Not migrated yet
+        return implode(' / ', array_filter([
+            (string) self::getConfig('maintenance_text_de', 'Diese Website ist vorübergehend nicht erreichbar.'),
+            (string) self::getConfig('maintenance_text_en', 'This website is temporarily unavailable.'),
+        ], static fn (string $part) => '' !== $part));
+    }
+
+    /**
+     * Checks if a redirect of the given area to this URL would end up at the same lock again.
+     */
+    public static function isRedirectLoop(string $url, string $area): bool
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+        if (!is_string($host)) {
+            return false;
+        }
+
+        $ownHosts = [parse_url(rex::getServer(), PHP_URL_HOST), explode(':', rex_server('HTTP_HOST', 'string', ''))[0]];
+        if (rex_addon::get('yrewrite')->isAvailable()) {
+            foreach (rex_yrewrite::getDomains() as $domain) {
+                if ('default' !== $domain->getName()) {
+                    $ownHosts[] = $domain->getHost();
+                }
+            }
+        }
+
+        if (!in_array(strtolower($host), array_map(static fn ($own) => strtolower((string) $own), $ownHosts), true)) {
+            return false;
+        }
+
+        $path = trim((string) parse_url($url, PHP_URL_PATH), '/');
+        $isBackend = str_starts_with($path . '/', basename(rex_path::backend()) . '/');
+        if ('backend' === $area) {
+            return $isBackend;
+        }
+
+        // Static files are delivered without passing the lock
+        $isStaticFile = '' !== $path && !str_ends_with($path, '.php') && is_file(rex_path::frontend($path));
+
+        return !$isBackend && !$isStaticFile;
     }
 
     /**

@@ -10,27 +10,131 @@
 	color: #d75452;
 }
 
-/* Purple label for domain-based maintenance */
-.label-purple {
-	background-color: #9b59b6;
+/* Subtle badges in the navigation, the red icon already draws attention */
+#rex-navi-page-maintenance .maintenance-label {
+	--maintenance-label: rgba(128, 138, 150, 0.35);
+	background: var(--maintenance-label);
+	color: inherit;
+	margin-left: 4px;
 }
 
-/* Pulse animation for Frontend badge */
-@keyframes pulse {
-	0%, 100% { 
-		opacity: 1; 
-		transform: scale(1);
-		background-color: #d9534f; /* Bootstrap danger red */
+/* Only some domains are locked */
+#rex-navi-page-maintenance .maintenance-label-partial {
+	background: linear-gradient(90deg, var(--maintenance-label) 50%, transparent 50%);
+	box-shadow: inset 0 0 0 1px var(--maintenance-label);
+}
+
+.maintenance-datetime {
+	max-width: 260px;
+}
+
+.maintenance-locks-wrapper {
+	overflow-x: auto;
+}
+
+.maintenance-locks-wrapper + .maintenance-locks-wrapper {
+	margin-top: 20px;
+}
+
+.maintenance-notice {
+	white-space: nowrap;
+}
+
+.maintenance-locks > tbody > tr > th,
+.maintenance-locks > tbody > tr > td {
+	vertical-align: middle;
+}
+
+@media (min-width: 992px) {
+	.maintenance-row {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 15px;
 	}
-	50% { 
-		opacity: 0.7; 
-		transform: scale(1.05);
-		background-color: #ff6600; /* Racing orange */
+
+	.maintenance-row-dates {
+		grid-template-columns: repeat(2, 260px);
 	}
 }
 
-/* Target the F badge in the main navigation */
-#rex-navi-page-maintenance .label-danger {
-	animation: pulse 2s ease-in-out infinite !important;
-	display: inline-block !important;
+/* Same column widths in both tables */
+@media (min-width: 1300px) {
+	.maintenance-locks {
+		table-layout: fixed;
+	}
+
+	.maintenance-col-start,
+	.maintenance-col-end {
+		width: 225px;
+	}
+
+	.maintenance-col-locked {
+		width: 90px;
+	}
+
+	.maintenance-col-link {
+		width: 120px;
+	}
+
+	.maintenance-col-status {
+		width: 100px;
+	}
+}
+
+@media (min-width: 1400px) {
+	.maintenance-col-status {
+		width: 150px;
+	}
+}
+
+/* One block per area instead of a wide table */
+@media (max-width: 1299px) {
+	.maintenance-locks > thead,
+	.maintenance-locks > thead > tr,
+	.maintenance-locks > thead > tr > .maintenance-col-area {
+		display: block;
+	}
+
+	.maintenance-locks > thead > tr > th:not(.maintenance-col-area) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+	}
+
+	.maintenance-locks,
+	.maintenance-locks > tbody,
+	.maintenance-locks > tbody > tr,
+	.maintenance-locks > tbody > tr > th,
+	.maintenance-locks > tbody > tr > td {
+		display: block;
+		width: 100%;
+	}
+
+	.maintenance-locks > tbody > tr > td {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		border-top: 0;
+	}
+
+	.maintenance-locks > tbody > tr > td.maintenance-empty {
+		display: none;
+	}
+
+	.maintenance-locks > tbody > tr > td::before {
+		content: attr(data-label);
+		flex: 0 0 110px;
+	}
+
+	.maintenance-locks > tbody > tr > td > .form-control {
+		flex: 1;
+		min-width: 0;
+	}
+
+	/* The REDAXO theme moves header cells of tables out of view */
+	.table.maintenance-locks > thead > tr > th.maintenance-col-area {
+		position: static;
+	}
 }
