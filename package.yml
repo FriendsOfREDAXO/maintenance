@@ -91,6 +91,7 @@ installer_ignore:
     - tests
     - tests_output
     - nightwatch.conf.js
+    - phpunit.xml.dist
     - package.json
     - package-lock.json
     - yarn.lock
