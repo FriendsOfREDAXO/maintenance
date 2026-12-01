@@ -4,30 +4,27 @@
 
 ### Breaking Changes
 
-- Ausnahmen für Hosts und YRewrite-Domains (`allowed_domains`, `allowed_yrewrite_domains`) entfallen.
-- Die Wartungsseite hat einen Text statt Deutsch/Englisch, der Sprachumschalter entfällt. Die eingestellte Überschrift wird jetzt angezeigt.
-- Eigene Fragmente `maintenance/frontend.php` zeigen weiter die alten Texte, bis sie `Maintenance::getFrontendText()` verwenden.
-- Alte Zeitpläne (`scheduled_start`, `scheduled_end`) werden nicht übernommen. Eine gerade laufende geplante Sperre bleibt bestehen und muss von Hand aufgehoben werden.
-- `all_domains_locked` geht in `block_frontend` auf. Die Backend-Seiten haben neue Adressen.
-- Der Extension Point `MAINTENANCE_MEDIA_UNBLOCK_LIST` entfällt. Der Media Manager liefert Bilder ohnehin vor der Sperre aus, die Ausnahme ließ dagegen jede Seite durch.
-- Silent Mode lässt IP-Ausnahmen, Link und angemeldete Benutzer durch.
-- Admins mit aktiver 2FA sehen das gesperrte Frontend erst nach der Bestätigung.
-- Lässt sich die 2FA nicht prüfen, bleibt das gesperrte Frontend zu. Der Grund steht im System-Log.
+- Geplante Wartungen neu eintragen, laufende Sperren prüfen.
+- Wartungstexte kontrollieren.
+- Eigenes Fragment `maintenance/frontend.php`: Text über `Maintenance::getFrontendText()` ausgeben.
 
 ### Neu
 
-- Alle Sperren in einer Tabelle, Planung je Zeile ohne Cronjob.
-- Ankündigung, Text und Vorschau fürs Backend, Feld für Retry-After.
-- `maintenance:mode status` zeigt geplante Zeiträume.
+- Alle Sperren in einer Übersicht: Backend, Frontend, einzelne YRewrite-Domains (ersetzt die Ausnahmelisten).
+- Planung mit von/bis, ohne Cronjob.
+- Backend: eigener Text, Vorschau, Ankündigung.
+- Silent Mode: Admins, erlaubte IPs, Link und search_it haben Zugriff.
+- Umbenannte Domains behalten ihre Sperre.
+- Konsole: `status` zeigt Pläne, `on`/`off` sind wiederholbar.
+- Retry-After einstellbar, Hilfe gekürzt.
+- Entwickler: `block_frontend` ersetzt `all_domains_locked`. `isHostAllowed()`, `isYrewriteDomainAllowed()` und `MAINTENANCE_MEDIA_UNBLOCK_LIST` sind ohne Funktion.
 
-### Bugfixes
+### Security
 
-- Ungültige CIDR-Einträge geben nicht mehr jede IP frei.
-- Benutzer mit aktiver 2FA kommen nach der Bestätigung ins gesperrte Frontend, bisher blieben sie ausgesperrt.
-- Das Reload-Intervall wird als Zahl ausgegeben (XSS).
-- Umbenannte YRewrite-Domains behalten ihre Sperre und Planung.
-- Escaping im Reload-Link, CSRF-Token beim Sperren.
-- `maintenance:mode on|off` ist erfolgreich, wenn der Zustand schon stimmt. `all off` entsperrt auch einzelne Domains.
+- IP-Ausnahmen: nur gültige Adressen und CIDR-Bereiche.
+- XSS in der Wartungsseite, CSRF beim Sperren.
+- `?rex_media_file=…` umgeht die Sperre nicht mehr.
+- 2FA gilt auch für Admins und im Frontend.
 
 ## Version 4.1.0 – 2026-03-18
 
