@@ -31,6 +31,7 @@ Menü: `F` Frontend (halb gefüllt: nur einzelne Domains), `B` Backend.
 ### Ausnahmen
 
 - **Zugriff trotz Frontend-Sperre:** REDAXO-Benutzer, IP-Adressen (auch CIDR), Link oder Passwort.
+- **Hinter einem Proxy:** Der Server muss die echte Besucher-IP kennen (z. B. `mod_remoteip`), sonst können IP-Ausnahmen und der search_it-Durchlass für alle gelten.
 
 ### Erweitert
 
